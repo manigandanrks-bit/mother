@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weighbridge Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f7;
+            color: #1f272e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout-main {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .container {
+            padding: 0;
+        }
+
+        /* Page Head */
+        .page-head {
+            background: white;
+            border-bottom: 1px solid #d1d8dd;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .page-head-content {
+            padding: 11px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1f272e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator-pill.blue {
+            background-color: #E8F5FF;
+            color: #0089FF;
+        }
+
+        .indicator-pill.blue::before {
+            background-color: #0089FF;
+        }
+
+        .page-head-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            color: #1f272e;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #2490EF 0%, #1A7BC6 100%);
+            color: white;
+            border-color: #2490EF;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #1A7BC6 0%, #15629E 100%);
+            border-color: #1A7BC6;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4C5A67;
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, #0A6F34 0%, #085D2A 100%);
+            color: white;
+            border-color: #0A6F34;
+        }
+
+        /* Form Layout */
+        .page-content {
+            padding: 15px;
+        }
+
+        .form-layout {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #d1d8dd;
+        }
+
+        .form-section {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-head {
+            padding: 12px 15px;
+            background: #fafbfc;
+            border-bottom: 1px solid #ebeff2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-head:hover {
+            background: #f5f7fa;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .collapse-icon {
+            color: #8d99a6;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .section-head.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-body.hidden {
+            display: none;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            grid-column: span 12;
+        }
+
+        .form-group.col-3 {
+            grid-column: span 3;
+        }
+
+        .form-group.col-4 {
+            grid-column: span 4;
+        }
+
+        .form-group.col-6 {
+            grid-column: span 6;
+        }
+
+        .form-group.col-8 {
+            grid-column: span 8;
+        }
+
+        .form-group.col-12 {
+            grid-column: span 12;
+        }
+
+        /* Form Controls */
+        .control-label {
+            font-size: 12px;
+            color: #6c7680;
+            margin-bottom: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reqd {
+            color: #ff5858;
+            font-weight: 700;
+        }
+
+        .control-input {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1f272e;
+            background: white;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2490ef;
+            box-shadow: 0 0 0 3px rgba(36, 144, 239, 0.1);
+        }
+
+        input:disabled,
+        select:disabled {
+            background-color: #f5f7fa;
+            color: #8d99a6;
+            cursor: not-allowed;
+            border-color: #e8ecef;
+        }
+
+        .link-field {
+            position: relative;
+        }
+
+        .link-field input {
+            padding-right: 32px;
+        }
+
+        .link-field::after {
+            content: '🔗';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .help-box {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #E8F5FF;
+            border-left: 3px solid #2490EF;
+            border-radius: 0 4px 4px 0;
+            font-size: 12px;
+            color: #6c7680;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #8d99a6;
+            margin-top: 4px;
+        }
+
+        .control-value {
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e8ecef;
+            border-radius: 6px;
+            font-size: 16px;
+            color: #2490ef;
+            font-weight: 700;
+        }
+
+        /* Weight Unit */
+        .weight-input {
+            position: relative;
+        }
+
+        .weight-input input {
+            padding-right: 50px;
+        }
+
+        .weight-unit {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+            font-size: 12px;
+        }
+
+        /* Attachment Control */
+        .attachment-control {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .file-upload-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-upload-btn {
+            padding: 7px 14px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #1f272e;
+            font-weight: 500;
+        }
+
+        .file-upload-btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .file-name {
+            font-size: 12px;
+            color: #6c7680;
+        }
+
+        .attachment-preview {
+            display: none;
+            padding: 10px 12px;
+            background: #f8f9fa;
+            border: 1px solid #e8ecef;
+            border-radius: 6px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .attachment-preview.active {
+            display: flex;
+        }
+
+        .attachment-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .attachment-icon {
+            font-size: 20px;
+        }
+
+        .attachment-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .attachment-name {
+            font-size: 13px;
+            color: #1f272e;
+            font-weight: 500;
+        }
+
+        .attachment-size {
+            font-size: 11px;
+            color: #8d99a6;
+        }
+
+        .btn-remove {
+            padding: 4px 8px;
+            font-size: 11px;
+            background: transparent;
+            color: #C92A2A;
+            border: 1px solid #C92A2A;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background: #FFEAEA;
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, #E8F5FF 0%, #E6F7ED 100%);
+            border: 2px solid #2490EF;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(36, 144, 239, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 5px;
+            border-top: 2px solid #2490EF;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: #1f272e;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-size: 14px;
+            color: #1f272e;
+            font-weight: 600;
+        }
+
+        .summary-row:last-child .summary-label {
+            font-size: 15px;
+            color: #0A6F34;
+            font-weight: 700;
+        }
+
+        .summary-row:last-child .summary-value {
+            font-size: 20px;
+            color: #0A6F34;
+            font-weight: 700;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 15px;
+            background: #fafbfc;
+            border-top: 1px solid #ebeff2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .form-attachments {
+            color: #6c7680;
+            font-size: 12px;
+        }
+
+        .form-assignments {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Menu Button Group */
+        .menu-btn-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-btn-group .btn {
+            border-radius: 0;
+            border-right: none;
+        }
+
+        .menu-btn-group .btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .menu-btn-group .btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-right: 1px solid #d1d8dd;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-group.col-3,
+            .form-group.col-4,
+            .form-group.col-6,
+            .form-group.col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-head-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .page-head-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-main">
+        <div class="container">
+            <!-- Page Head -->
+            <div class="page-head">
+                <div class="page-head-content">
+                    <div class="page-title-area">
+                        <div class="page-title">
+                            <span class="title-text">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                                    <path d="M3 4H17C17.55 4 18 4.45 18 5V15C18 15.55 17.55 16 17 16H3C2.45 16 2 15.55 2 15V5C2 4.45 2.45 4 3 4ZM4 6V14H16V6H4ZM6 8H14V10H6V8Z" fill="currentColor"/>
+                                </svg>
+                                New Weighbridge Entry 1
+                            </span>
+                        </div>
+                        <span class="indicator-pill blue">Draft</span>
+                    </div>
+                    <div class="page-head-actions">
+                        <div class="menu-btn-group">
+                            <button class="btn btn-secondary">
+                                <span>Menu</span>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 7px 10px;">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary">
+                            <span>Save</span>
+                        </button>
+                        <button class="btn btn-success">
+                            <span>Submit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="form-layout">
+                    
+                    <!-- Section: Weight Measurements -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Weight Measurements</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-4">
+                                    <label class="control-label">Gross Weight <span class="reqd">*</span></label>
+                                    <div class="control-input weight-input">
+                                        <input type="number" id="grossWeight" step="0.001" min="0" placeholder="0.000" value="25.500">
+                                        <span class="weight-unit">Tons</span>
+                                    </div>
+                                    <div class="help-text">
+                                        Total weight (Vehicle + Load)
+                                    </div>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label class="control-label">Tare Weight <span class="reqd">*</span></label>
+                                    <div class="control-input weight-input">
+                                        <input type="number" id="tareWeight" step="0.001" min="0" placeholder="0.000" value="15.500">
+                                        <span class="weight-unit">Tons</span>
+                                    </div>
+                                    <div class="help-text">
+                                        Empty vehicle weight
+                                    </div>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label class="control-label">Net Weight</label>
+                                    <div class="control-value" id="netWeight">
+                                        10.000 Tons
+                                    </div>
+                                    <div class="help-text">
+                                        Auto-calculated (Gross - Tare)
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="summary-box">
+                                <div class="summary-row">
+                                    <span class="summary-label">Gross Weight (Vehicle + Load)</span>
+                                    <span class="summary-value" id="summaryGross">25.500 Tons</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Tare Weight (Empty Vehicle)</span>
+                                    <span class="summary-value" id="summaryTare">15.500 Tons</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">NET WEIGHT (MATERIAL)</span>
+                                    <span class="summary-value" id="summaryNet">10.000 Tons</span>
+                                </div>
+                            </div>
+
+                            <div class="help-box" style="margin-top: 15px;">
+                                <strong>Weighing Process:</strong><br>
+                                1. <strong>Gross Weight:</strong> Weigh the loaded vehicle<br>
+                                2. <strong>Tare Weight:</strong> Weigh the empty vehicle after unloading<br>
+                                3. <strong>Net Weight:</strong> Automatically calculated as (Gross Weight - Tare Weight)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Slip Upload -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Slip Upload</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Weighbridge Slip</label>
+                                    <div class="attachment-control">
+                                        <div class="file-upload-wrapper">
+                                            <label for="fileUpload" class="file-upload-btn">
+                                                <span>📎</span> Attach File
+                                            </label>
+                                            <input type="file" id="fileUpload" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(event)">
+                                            <span class="file-name" id="fileName">No file chosen</span>
+                                        </div>
+                                        
+                                        <div class="attachment-preview" id="attachmentPreview">
+                                            <div class="attachment-info">
+                                                <span class="attachment-icon">📄</span>
+                                                <div class="attachment-details">
+                                                    <span class="attachment-name" id="attachmentName">weighbridge_slip.pdf</span>
+                                                    <span class="attachment-size" id="attachmentSize">124 KB</span>
+                                                </div>
+                                            </div>
+                                            <button class="btn-remove" onclick="removeAttachment()">Remove</button>
+                                        </div>
+                                    </div>
+                                    <div class="help-text">
+                                        Upload scanned copy of weighbridge slip (PDF, JPG, PNG)
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Required Documentation:</strong> Attach the official weighbridge slip as proof of weight measurement. This document should include weighbridge operator signature, timestamp, and vehicle registration number.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Footer -->
+                    <div class="form-footer">
+                        <div class="form-attachments">
+                            <span style="color: #8d99a6;" id="attachmentCount">📎 0 Attachments</span>
+                        </div>
+                        <div class="form-assignments">
+                            <span style="color: #8d99a6; font-size: 12px;">Modified: Just now</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle section collapse
+        function toggleSection(element) {
+            const sectionBody = element.nextElementSibling;
+            
+            if (sectionBody.classList.contains('hidden')) {
+                sectionBody.classList.remove('hidden');
+                element.classList.remove('collapsed');
+            } else {
+                sectionBody.classList.add('hidden');
+                element.classList.add('collapsed');
+            }
+        }
+
+        // Calculate net weight
+        function calculateNetWeight() {
+            const grossWeight = parseFloat(document.getElementById('grossWeight').value) || 0;
+            const tareWeight = parseFloat(document.getElementById('tareWeight').value) || 0;
+            const netWeight = grossWeight - tareWeight;
+            
+            // Update main display
+            const netWeightEl = document.getElementById('netWeight');
+            if (netWeight >= 0) {
+                netWeightEl.textContent = `${netWeight.toFixed(3)} Tons`;
+                netWeightEl.style.color = '#2490ef';
+            } else {
+                netWeightEl.textContent = 'Invalid weights';
+                netWeightEl.style.color = '#C92A2A';
+            }
+            
+            // Update summary
+            document.getElementById('summaryGross').textContent = `${grossWeight.toFixed(3)} Tons`;
+            document.getElementById('summaryTare').textContent = `${tareWeight.toFixed(3)} Tons`;
+            document.getElementById('summaryNet').textContent = `${Math.max(0, netWeight).toFixed(3)} Tons`;
+        }
+
+        document.getElementById('grossWeight').addEventListener('input', calculateNetWeight);
+        document.getElementById('tareWeight').addEventListener('input', calculateNetWeight);
+
+        // File upload handling
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                document.getElementById('fileName').textContent = file.name;
+                document.getElementById('attachmentName').textContent = file.name;
+                document.getElementById('attachmentSize').textContent = formatFileSize(file.size);
+                document.getElementById('attachmentPreview').classList.add('active');
+                document.getElementById('attachmentCount').textContent = '📎 1 Attachment';
+            }
+        }
+
+        function removeAttachment() {
+            document.getElementById('fileUpload').value = '';
+            document.getElementById('fileName').textContent = 'No file chosen';
+            document.getElementById('attachmentPreview').classList.remove('active');
+            document.getElementById('attachmentCount').textContent = '📎 0 Attachments';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i)) + ' ' + sizes[i];
+        }
+
+        // Initialize
+        calculateNetWeight();
+    </script>
+</body>
+</html>

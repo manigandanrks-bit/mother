@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuel Issue Register</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f7;
+            color: #1f272e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout-main {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .container {
+            padding: 0;
+        }
+
+        /* Page Head */
+        .page-head {
+            background: white;
+            border-bottom: 1px solid #d1d8dd;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .page-head-content {
+            padding: 11px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1f272e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator-pill.blue {
+            background-color: #E8F5FF;
+            color: #0089FF;
+        }
+
+        .indicator-pill.blue::before {
+            background-color: #0089FF;
+        }
+
+        .page-head-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            color: #1f272e;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #2490EF 0%, #1A7BC6 100%);
+            color: white;
+            border-color: #2490EF;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #1A7BC6 0%, #15629E 100%);
+            border-color: #1A7BC6;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4C5A67;
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, #0A6F34 0%, #085D2A 100%);
+            color: white;
+            border-color: #0A6F34;
+        }
+
+        /* Form Layout */
+        .page-content {
+            padding: 15px;
+        }
+
+        .form-layout {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #d1d8dd;
+        }
+
+        .form-section {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-head {
+            padding: 12px 15px;
+            background: #fafbfc;
+            border-bottom: 1px solid #ebeff2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-head:hover {
+            background: #f5f7fa;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .collapse-icon {
+            color: #8d99a6;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .section-head.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-body.hidden {
+            display: none;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            grid-column: span 12;
+        }
+
+        .form-group.col-3 {
+            grid-column: span 3;
+        }
+
+        .form-group.col-4 {
+            grid-column: span 4;
+        }
+
+        .form-group.col-6 {
+            grid-column: span 6;
+        }
+
+        .form-group.col-8 {
+            grid-column: span 8;
+        }
+
+        .form-group.col-12 {
+            grid-column: span 12;
+        }
+
+        /* Form Controls */
+        .control-label {
+            font-size: 12px;
+            color: #6c7680;
+            margin-bottom: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reqd {
+            color: #ff5858;
+            font-weight: 700;
+        }
+
+        .control-input {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1f272e;
+            background: white;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: #2490ef;
+            box-shadow: 0 0 0 3px rgba(36, 144, 239, 0.1);
+        }
+
+        input:disabled,
+        select:disabled {
+            background-color: #f5f7fa;
+            color: #8d99a6;
+            cursor: not-allowed;
+            border-color: #e8ecef;
+        }
+
+        .link-field {
+            position: relative;
+        }
+
+        .link-field input {
+            padding-right: 32px;
+        }
+
+        .link-field::after {
+            content: '🔗';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .help-box {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #FFF4E6;
+            border-left: 3px solid #F79009;
+            border-radius: 0 4px 4px 0;
+            font-size: 12px;
+            color: #6c7680;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #8d99a6;
+            margin-top: 4px;
+        }
+
+        .control-value {
+            padding: 7px 10px;
+            background: #f8f9fa;
+            border: 1px solid #e8ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #2490ef;
+            font-weight: 700;
+        }
+
+        /* Unit Input */
+        .unit-input {
+            position: relative;
+        }
+
+        .unit-input input {
+            padding-right: 60px;
+        }
+
+        .unit-label {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+            font-size: 12px;
+        }
+
+        /* Currency Input */
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input input {
+            padding-left: 28px;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Comparison Box */
+        .comparison-box {
+            background: #f8f9fa;
+            border: 2px solid #d1d8dd;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .comparison-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #e8ecef;
+        }
+
+        .comparison-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 5px;
+            border-top: 2px solid #d1d8dd;
+        }
+
+        .comparison-label {
+            font-size: 13px;
+            color: #6c7680;
+            font-weight: 500;
+        }
+
+        .comparison-value {
+            font-size: 14px;
+            color: #1f272e;
+            font-weight: 600;
+        }
+
+        .comparison-row:last-child .comparison-label {
+            font-size: 14px;
+            color: #1f272e;
+            font-weight: 700;
+        }
+
+        .comparison-row:last-child .comparison-value {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .variance-good {
+            color: #0A6F34;
+        }
+
+        .variance-bad {
+            color: #C92A2A;
+        }
+
+        .variance-neutral {
+            color: #F79009;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 15px;
+            background: #fafbfc;
+            border-top: 1px solid #ebeff2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .form-attachments {
+            color: #6c7680;
+            font-size: 12px;
+        }
+
+        .form-assignments {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Menu Button Group */
+        .menu-btn-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-btn-group .btn {
+            border-radius: 0;
+            border-right: none;
+        }
+
+        .menu-btn-group .btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .menu-btn-group .btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-right: 1px solid #d1d8dd;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-group.col-3,
+            .form-group.col-4,
+            .form-group.col-6,
+            .form-group.col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-head-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .page-head-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-main">
+        <div class="container">
+            <!-- Page Head -->
+            <div class="page-head">
+                <div class="page-head-content">
+                    <div class="page-title-area">
+                        <div class="page-title">
+                            <span class="title-text">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                                    <path d="M10 2L3 7V18H8V13H12V18H17V7L10 2ZM15 16H14V11H6V16H5V8L10 4.5L15 8V16Z" fill="currentColor"/>
+                                </svg>
+                                New Fuel Issue Register 1
+                            </span>
+                        </div>
+                        <span class="indicator-pill blue">Draft</span>
+                    </div>
+                    <div class="page-head-actions">
+                        <div class="menu-btn-group">
+                            <button class="btn btn-secondary">
+                                <span>Menu</span>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 7px 10px;">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary">
+                            <span>Save</span>
+                        </button>
+                        <button class="btn btn-success">
+                            <span>Submit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="form-layout">
+                    
+                    <!-- Section: Fuel Issue Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Fuel Issue Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Date <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <input type="date" value="2026-02-24">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Vehicle & Driver -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Vehicle & Driver</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Vehicle <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Vehicle..." value="KA-01-AB-1234">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Asset/Vehicle master
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Driver <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Employee..." value="Rajesh Kumar">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Employee master
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Project <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Project..." value="Electronic City Metro Construction">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Project/Site master
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Fuel Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Fuel Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Fuel Quantity <span class="reqd">*</span></label>
+                                    <div class="control-input unit-input">
+                                        <input type="number" id="fuelQuantity" step="0.01" min="0" placeholder="0.00" value="50.00">
+                                        <span class="unit-label">Liters</span>
+                                    </div>
+                                    <div class="help-text">
+                                        Quantity of fuel issued in liters
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Fuel Cost <span class="reqd">*</span></label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" id="fuelCost" step="0.01" min="0" placeholder="0.00" value="5000.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Total cost of fuel issued
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Stock Entry Reference</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Link to Stock Entry..." disabled>
+                                    </div>
+                                    <div class="help-text">
+                                        Auto-linked when stock entry is created
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Stock Integration:</strong> When this fuel issue is submitted, a Stock Entry will be automatically created to deduct fuel from inventory and charge the cost to the selected project.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Fuel Consumption Analysis -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Fuel Consumption Analysis</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Expected Fuel Consumption</label>
+                                    <div class="control-input unit-input">
+                                        <input type="number" id="expectedConsumption" step="0.01" min="0" placeholder="0.00" value="45.00">
+                                        <span class="unit-label">Liters</span>
+                                    </div>
+                                    <div class="help-text">
+                                        Expected consumption based on distance/hours
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Actual Fuel Consumption</label>
+                                    <div class="control-value" id="actualConsumption">
+                                        50.00 Liters
+                                    </div>
+                                    <div class="help-text">
+                                        Same as fuel quantity issued
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="comparison-box">
+                                <div class="comparison-row">
+                                    <span class="comparison-label">Expected Consumption</span>
+                                    <span class="comparison-value" id="compExpected">45.00 Liters</span>
+                                </div>
+                                <div class="comparison-row">
+                                    <span class="comparison-label">Actual Consumption</span>
+                                    <span class="comparison-value" id="compActual">50.00 Liters</span>
+                                </div>
+                                <div class="comparison-row">
+                                    <span class="comparison-label">Variance</span>
+                                    <span class="comparison-value variance-bad" id="variance">+5.00 Liters (11.11%)</span>
+                                </div>
+                            </div>
+
+                            <div class="help-box" style="margin-top: 15px;">
+                                <strong>Consumption Monitoring:</strong><br>
+                                • <span style="color: #0A6F34;">Green</span>: Actual is less than or equal to expected (efficient)<br>
+                                • <span style="color: #F79009;">Orange</span>: Actual is within 10% of expected (acceptable)<br>
+                                • <span style="color: #C92A2A;">Red</span>: Actual exceeds expected by more than 10% (investigate)
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Footer -->
+                    <div class="form-footer">
+                        <div class="form-attachments">
+                            <span style="color: #8d99a6;">📎 0 Attachments</span>
+                        </div>
+                        <div class="form-assignments">
+                            <span style="color: #8d99a6; font-size: 12px;">Modified: Just now</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle section collapse
+        function toggleSection(element) {
+            const sectionBody = element.nextElementSibling;
+            
+            if (sectionBody.classList.contains('hidden')) {
+                sectionBody.classList.remove('hidden');
+                element.classList.remove('collapsed');
+            } else {
+                sectionBody.classList.add('hidden');
+                element.classList.add('collapsed');
+            }
+        }
+
+        // Update consumption analysis
+        function updateConsumptionAnalysis() {
+            const fuelQuantity = parseFloat(document.getElementById('fuelQuantity').value) || 0;
+            const expectedConsumption = parseFloat(document.getElementById('expectedConsumption').value) || 0;
+            
+            // Update actual consumption display
+            document.getElementById('actualConsumption').textContent = `${fuelQuantity.toFixed(2)} Liters`;
+            
+            // Update comparison box
+            document.getElementById('compExpected').textContent = `${expectedConsumption.toFixed(2)} Liters`;
+            document.getElementById('compActual').textContent = `${fuelQuantity.toFixed(2)} Liters`;
+            
+            // Calculate variance
+            const variance = fuelQuantity - expectedConsumption;
+            const variancePercent = expectedConsumption > 0 ? (variance / expectedConsumption) * 100 : 0;
+            const varianceEl = document.getElementById('variance');
+            
+            const varianceSign = variance >= 0 ? '+' : '';
+            varianceEl.textContent = `${varianceSign}${variance.toFixed(2)} Liters (${varianceSign}${variancePercent.toFixed(2)}%)`;
+            
+            // Color coding based on variance
+            varianceEl.className = 'comparison-value';
+            if (variance <= 0) {
+                varianceEl.classList.add('variance-good');
+            } else if (Math.abs(variancePercent) <= 10) {
+                varianceEl.classList.add('variance-neutral');
+            } else {
+                varianceEl.classList.add('variance-bad');
+            }
+        }
+
+        document.getElementById('fuelQuantity').addEventListener('input', updateConsumptionAnalysis);
+        document.getElementById('expectedConsumption').addEventListener('input', updateConsumptionAnalysis);
+
+        // Initialize
+        updateConsumptionAnalysis();
+    </script>
+</body>
+</html>

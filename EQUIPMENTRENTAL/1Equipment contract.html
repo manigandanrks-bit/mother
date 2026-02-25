@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Rental Contract - ERPNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #5e64ff;
+    --blue-light: #eeeeff;
+    --green: #28a745;
+    --orange: #ff7f00;
+    --red: #e24c4b;
+    --gray-50: #f8f9fa;
+    --gray-100: #f1f3f4;
+    --gray-200: #e8eaed;
+    --gray-300: #d3d7de;
+    --gray-400: #adb5bd;
+    --gray-500: #868e96;
+    --gray-600: #6c757d;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+    --border: #d1d8dd;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08);
+    --font: 'Inter', -apple-system, sans-serif;
+  }
+
+  body {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--gray-800);
+    background: #f0f2f5;
+    min-height: 100vh;
+  }
+
+  /* ── Top Navbar ── */
+  .navbar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    height: 48px;
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: var(--shadow);
+  }
+  .navbar-brand {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--blue);
+    letter-spacing: -0.3px;
+  }
+  .navbar-sep { color: var(--gray-400); font-size: 18px; }
+  .navbar-title { font-size: 13px; color: var(--gray-600); }
+  .navbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600;
+  }
+
+  /* ── Breadcrumb ── */
+  .breadcrumb-bar {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 6px 20px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--gray-500);
+  }
+  .breadcrumb-bar a { color: var(--blue); text-decoration: none; }
+  .breadcrumb-bar a:hover { text-decoration: underline; }
+
+  /* ── Page Layout ── */
+  .page-wrapper {
+    max-width: 1100px;
+    margin: 20px auto;
+    padding: 0 20px 60px;
+  }
+
+  /* ── Form Toolbar ── */
+  .form-toolbar {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px 6px 0 0;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: var(--font);
+    transition: all 0.15s;
+  }
+  .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-primary:hover { background: #4c52e0; }
+  .btn-default { background: #fff; color: var(--gray-700); border-color: var(--border); }
+  .btn-default:hover { background: var(--gray-50); }
+  .btn-danger { background: #fff; color: var(--red); border-color: var(--border); }
+  .btn-warning { background: #fff; color: var(--orange); border-color: var(--border); }
+  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-sm { padding: 3px 8px; font-size: 11px; }
+
+  .toolbar-sep { flex: 1; }
+  .doc-status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #fff3cd;
+    color: #856404;
+    border: 1px solid #ffc107;
+  }
+  .doc-status-badge.draft { background: #e2e8f0; color: #475569; border-color: #cbd5e1; }
+  .doc-status-badge.submitted { background: #d4edda; color: #155724; border-color: #28a745; }
+
+  /* ── Form Body ── */
+  .form-body {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+  }
+
+  /* ── Doc Head ── */
+  .doc-head {
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .doc-icon {
+    width: 42px; height: 42px;
+    background: var(--blue-light);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .doc-title { font-size: 18px; font-weight: 600; color: var(--gray-900); line-height: 1.2; }
+  .doc-subtitle { font-size: 12px; color: var(--gray-500); margin-top: 2px; }
+  .doc-head-right { margin-left: auto; text-align: right; }
+  .doc-id { font-size: 13px; font-weight: 600; color: var(--blue); }
+  .doc-date { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  /* ── Sections ── */
+  .form-section {
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .form-section:last-child { border-bottom: none; }
+
+  .section-head {
+    padding: 10px 20px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .section-head:hover { background: var(--gray-100); }
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--gray-600);
+  }
+  .section-toggle {
+    margin-left: auto;
+    color: var(--gray-400);
+    font-size: 14px;
+    transition: transform 0.2s;
+  }
+  .section-toggle.open { transform: rotate(180deg); }
+
+  .section-body {
+    padding: 14px 20px;
+  }
+
+  /* ── Field Grid ── */
+  .field-row {
+    display: grid;
+    gap: 0 20px;
+    margin-bottom: 10px;
+  }
+  .field-row.col-2 { grid-template-columns: 1fr 1fr; }
+  .field-row.col-3 { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.col-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+  .field-row.col-1 { grid-template-columns: 1fr; }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 10px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .field-label .req { color: var(--red); font-size: 10px; }
+
+  .field-input {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--gray-900);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 9px;
+    background: #fff;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    outline: none;
+    width: 100%;
+  }
+  .field-input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 2px rgba(94,100,255,0.15);
+  }
+  .field-input[readonly], .field-input[disabled] {
+    background: var(--gray-50);
+    color: var(--gray-500);
+    cursor: not-allowed;
+  }
+
+  select.field-input { cursor: pointer; }
+
+  .field-input.link-input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23adb5bd' stroke-width='2'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 28px;
+  }
+
+  /* Check field */
+  .check-field {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 0;
+  }
+  .check-field input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .check-field label {
+    font-size: 12px;
+    color: var(--gray-700);
+    cursor: pointer;
+    font-weight: 500;
+  }
+
+  /* ── Currency / Read-only derived fields ── */
+  .field-input.derived {
+    background: #f8f9ff;
+    color: var(--blue);
+    font-weight: 600;
+    border-color: var(--gray-200);
+  }
+
+  /* ── Child Table ── */
+  .child-table-wrapper {
+    padding: 0 20px 14px;
+  }
+  .child-table-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--gray-600);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .child-table-title .add-row-btn {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--blue);
+    background: var(--blue-light);
+    border: 1px solid #c5c8ff;
+    border-radius: 4px;
+    padding: 2px 8px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 4px;
+    font-family: var(--font);
+    transition: background 0.15s;
+  }
+  .child-table-title .add-row-btn:hover { background: #dde0ff; }
+
+  .child-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .child-table th {
+    background: var(--gray-50);
+    padding: 7px 10px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--gray-200);
+    white-space: nowrap;
+  }
+  .child-table th:last-child { border-right: none; }
+  .child-table td {
+    padding: 5px 6px;
+    border-bottom: 1px solid var(--gray-100);
+    border-right: 1px solid var(--gray-100);
+    vertical-align: middle;
+  }
+  .child-table td:last-child { border-right: none; }
+  .child-table tr:last-child td { border-bottom: none; }
+  .child-table tr:hover td { background: #f8f9ff; }
+
+  .child-table input, .child-table select {
+    font-family: var(--font);
+    font-size: 12px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    padding: 3px 6px;
+    width: 100%;
+    background: transparent;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .child-table input:focus, .child-table select:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(94,100,255,0.12);
+  }
+  .child-table input[type="checkbox"] {
+    width: 14px; height: 14px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .row-idx {
+    width: 28px; text-align: center;
+    color: var(--gray-400);
+    font-size: 11px;
+    user-select: none;
+  }
+  .row-del {
+    width: 28px; text-align: center;
+    cursor: pointer;
+    color: var(--gray-400);
+    font-size: 14px;
+  }
+  .row-del:hover { color: var(--red); }
+
+  /* ── Derived/Summary strip ── */
+  .summary-strip {
+    display: flex;
+    gap: 0;
+    border-top: 2px solid var(--border);
+    background: var(--gray-50);
+    border-radius: 0 0 6px 6px;
+  }
+  .summary-item {
+    flex: 1;
+    padding: 12px 18px;
+    border-right: 1px solid var(--border);
+    text-align: center;
+  }
+  .summary-item:last-child { border-right: none; }
+  .summary-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gray-500); margin-bottom: 4px; }
+  .summary-value { font-size: 16px; font-weight: 700; color: var(--gray-900); }
+  .summary-value.blue { color: var(--blue); }
+  .summary-value.green { color: var(--green); }
+
+  /* ── Sidebar / Comment area ── */
+  .page-layout { display: flex; gap: 16px; }
+  .form-main { flex: 1; }
+  .form-sidebar {
+    width: 240px;
+    flex-shrink: 0;
+  }
+  .sidebar-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .sidebar-card-head {
+    padding: 8px 12px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray-600);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .sidebar-card-body { padding: 10px 12px; }
+  .sidebar-item { 
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 12px;
+  }
+  .sidebar-item:last-child { border-bottom: none; }
+  .sidebar-key { color: var(--gray-500); }
+  .sidebar-val { font-weight: 500; color: var(--gray-800); }
+  .sidebar-val.green { color: var(--green); }
+  .sidebar-val.orange { color: var(--orange); }
+
+  .timeline-item {
+    display: flex; gap: 8px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--gray-100);
+    font-size: 11px;
+  }
+  .timeline-item:last-child { border-bottom: none; }
+  .tl-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue); flex-shrink: 0; margin-top: 3px;
+  }
+  .tl-dot.green { background: var(--green); }
+  .tl-dot.orange { background: var(--orange); }
+  .tl-text { color: var(--gray-600); }
+  .tl-time { color: var(--gray-400); margin-top: 2px; }
+
+  /* ── Responsive ── */
+  @media(max-width: 860px) {
+    .form-sidebar { display: none; }
+    .field-row.col-3, .field-row.col-4 { grid-template-columns: 1fr 1fr; }
+  }
+  @media(max-width: 600px) {
+    .field-row.col-2, .field-row.col-3, .field-row.col-4 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+  <span class="navbar-brand">⚙ ERPNext</span>
+  <span class="navbar-sep">›</span>
+  <span class="navbar-title">Equipment Rental Contract</span>
+  <div class="navbar-right">
+    <button class="btn btn-default btn-sm">🔔</button>
+    <button class="btn btn-default btn-sm">⚙</button>
+    <div class="avatar">AK</div>
+  </div>
+</nav>
+
+<!-- Breadcrumb -->
+<div class="breadcrumb-bar">
+  <a href="#">Home</a> › <a href="#">Modules</a> › <a href="#">Equipment Rental</a> › <a href="#">Equipment Rental Contract</a> › <strong>ERC-2025-0042</strong>
+</div>
+
+<!-- Page -->
+<div class="page-wrapper">
+  <div class="page-layout">
+
+    <!-- Main Form -->
+    <div class="form-main">
+
+      <!-- Toolbar -->
+      <div class="form-toolbar">
+        <button class="btn btn-primary">💾 Save</button>
+        <button class="btn btn-success">✔ Submit</button>
+        <button class="btn btn-default">⎘ Duplicate</button>
+        <button class="btn btn-default">🖨 Print</button>
+        <button class="btn btn-warning">⋯ More</button>
+        <div class="toolbar-sep"></div>
+        <span class="doc-status-badge">● Draft</span>
+      </div>
+
+      <!-- Form Body -->
+      <div class="form-body">
+
+        <!-- Doc Head -->
+        <div class="doc-head">
+          <div class="doc-icon">📋</div>
+          <div>
+            <div class="doc-title">Equipment Rental Contract</div>
+            <div class="doc-subtitle">Earthmoving Equipment Rental Agreement</div>
+          </div>
+          <div class="doc-head-right">
+            <div class="doc-id">ERC-2025-0042</div>
+            <div class="doc-date">Created: 15 Jan 2025</div>
+          </div>
+        </div>
+
+        <!-- ══ Section: Header / Basic ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">📁 Header / Basic Information</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-3">
+              <div class="form-field">
+                <label class="field-label">Contract No <span class="req">*</span></label>
+                <input class="field-input" type="text" value="ERC-2025-0042" readonly>
+              </div>
+              <div class="form-field">
+                <label class="field-label">Contract Date <span class="req">*</span></label>
+                <input class="field-input" type="date" value="2025-01-15">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Contract Status</label>
+                <select class="field-input">
+                  <option>Draft</option>
+                  <option>Active</option>
+                  <option>Expired</option>
+                  <option>Cancelled</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row col-2">
+              <div class="form-field">
+                <label class="field-label">Customer <span class="req">*</span></label>
+                <input class="field-input link-input" type="text" value="M/s Larsen & Toubro Ltd" placeholder="Search Customer...">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Customer GSTIN</label>
+                <input class="field-input" type="text" value="27AABCL0123A1Z5" placeholder="27XXXXXXXXXXXXX">
+              </div>
+            </div>
+            <div class="field-row col-2">
+              <div class="form-field">
+                <label class="field-label">Billing Address</label>
+                <input class="field-input link-input" type="text" value="L&T Campus, Powai, Mumbai - 400076" placeholder="Select Address...">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Project / Site</label>
+                <input class="field-input link-input" type="text" value="NH-48 Highway Expansion, Pune" placeholder="Search Project/Site...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Section: Rental Type & Period ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">📅 Rental Type &amp; Period</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-4">
+              <div class="form-field">
+                <label class="field-label">Rental Type <span class="req">*</span></label>
+                <select class="field-input">
+                  <option>Monthly</option>
+                  <option>Daily</option>
+                  <option>Hourly</option>
+                  <option>Shift-Based</option>
+                  <option>Project-Based</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label">Contract Start Date <span class="req">*</span></label>
+                <input class="field-input" type="date" value="2025-02-01">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Contract End Date</label>
+                <input class="field-input" type="date" value="2025-07-31">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Billing Frequency</label>
+                <select class="field-input">
+                  <option>Monthly</option>
+                  <option>Weekly</option>
+                  <option>Fortnightly</option>
+                  <option>On Completion</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Child Table: Equipment Details ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">🚜 Equipment Details</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="child-table-wrapper">
+            <div class="child-table-title">
+              Equipment Line Items
+              <button class="add-row-btn">＋ Add Row</button>
+            </div>
+            <table class="child-table">
+              <thead>
+                <tr>
+                  <th class="row-idx">#</th>
+                  <th>Equipment</th>
+                  <th>Asset Category</th>
+                  <th>Reg No.</th>
+                  <th>Make / Model</th>
+                  <th>Capacity</th>
+                  <th>Rate</th>
+                  <th>Rate UOM</th>
+                  <th>Min. Hrs</th>
+                  <th>Operator</th>
+                  <th>Fuel</th>
+                  <th class="row-del"></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="row-idx">1</td>
+                  <td><input type="text" value="JCB 3DX Backhoe Loader"></td>
+                  <td><select><option>Excavator</option><option selected>Backhoe Loader</option><option>Bulldozer</option><option>Compactor</option><option>Crane</option></select></td>
+                  <td><input type="text" value="MH04 AB 1234"></td>
+                  <td><input type="text" value="JCB 3DX / 2023"></td>
+                  <td><input type="text" value="1.0 CUM" style="width:80px"></td>
+                  <td><input type="number" value="850" style="width:70px"></td>
+                  <td><select><option selected>Per Hour</option><option>Per Day</option><option>Per Month</option></select></td>
+                  <td><input type="number" value="200" style="width:60px"></td>
+                  <td><input type="checkbox" checked title="Operator Included"></td>
+                  <td><input type="checkbox" title="Fuel Included"></td>
+                  <td class="row-del" title="Remove row">✕</td>
+                </tr>
+                <tr>
+                  <td class="row-idx">2</td>
+                  <td><input type="text" value="Caterpillar 320 Excavator"></td>
+                  <td><select><option selected>Excavator</option><option>Backhoe Loader</option><option>Bulldozer</option><option>Compactor</option><option>Crane</option></select></td>
+                  <td><input type="text" value="MH12 CD 5678"></td>
+                  <td><input type="text" value="CAT 320 / 2022"></td>
+                  <td><input type="text" value="1.2 CUM" style="width:80px"></td>
+                  <td><input type="number" value="1200" style="width:70px"></td>
+                  <td><select><option selected>Per Hour</option><option>Per Day</option><option>Per Month</option></select></td>
+                  <td><input type="number" value="180" style="width:60px"></td>
+                  <td><input type="checkbox" title="Operator Included"></td>
+                  <td><input type="checkbox" checked title="Fuel Included"></td>
+                  <td class="row-del" title="Remove row">✕</td>
+                </tr>
+                <tr>
+                  <td class="row-idx">3</td>
+                  <td><input type="text" value="Volvo EC220D Excavator"></td>
+                  <td><select><option selected>Excavator</option><option>Backhoe Loader</option><option>Bulldozer</option><option>Compactor</option><option>Crane</option></select></td>
+                  <td><input type="text" value="MH06 EF 9900"></td>
+                  <td><input type="text" value="Volvo EC220D / 2024"></td>
+                  <td><input type="text" value="1.3 CUM" style="width:80px"></td>
+                  <td><input type="number" value="1350" style="width:70px"></td>
+                  <td><select><option selected>Per Hour</option><option>Per Day</option><option>Per Month</option></select></td>
+                  <td><input type="number" value="220" style="width:60px"></td>
+                  <td><input type="checkbox" checked title="Operator Included"></td>
+                  <td><input type="checkbox" checked title="Fuel Included"></td>
+                  <td class="row-del" title="Remove row">✕</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ══ Section: Commercial & Financial ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">💰 Commercial &amp; Financial</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-3">
+              <div class="form-field">
+                <label class="field-label">Advance Amount</label>
+                <input class="field-input" type="number" value="250000" placeholder="0.00">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Advance Received</label>
+                <input class="field-input" type="number" value="150000" placeholder="0.00">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Credit Limit</label>
+                <input class="field-input" type="number" value="500000" placeholder="0.00">
+              </div>
+            </div>
+            <div class="field-row col-3">
+              <div class="form-field">
+                <label class="field-label">Payment Terms</label>
+                <select class="field-input">
+                  <option>Net 30</option>
+                  <option selected>Net 15</option>
+                  <option>Immediate</option>
+                  <option>Net 45</option>
+                  <option>Net 60</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label">Overtime Rate (per hr)</label>
+                <input class="field-input" type="number" value="200" placeholder="0.00">
+              </div>
+              <div class="form-field" style="justify-content:flex-end;">
+                <div class="check-field" style="margin-top:18px">
+                  <input type="checkbox" id="late_fee" checked>
+                  <label for="late_fee">Late Fee Applicable</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Section: Billing & Automation ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">🧾 Billing &amp; Automation</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-3">
+              <div class="form-field">
+                <label class="field-label">Billing Based On</label>
+                <select class="field-input">
+                  <option selected>Working Hours</option>
+                  <option>Calendar Days</option>
+                  <option>Shift Hours</option>
+                  <option>Fixed Rate</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label class="field-label">GST Template</label>
+                <input class="field-input link-input" type="text" value="GST 18% - Services" placeholder="Search GST Template...">
+              </div>
+              <div class="form-field">
+                <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+                  <div class="check-field">
+                    <input type="checkbox" id="auto_inv" checked>
+                    <label for="auto_inv">Auto Create Invoice</label>
+                  </div>
+                  <div class="check-field">
+                    <input type="checkbox" id="incl_idle">
+                    <label for="incl_idle">Include Idle Hours</label>
+                  </div>
+                  <div class="check-field">
+                    <input type="checkbox" id="fuel_chg" checked>
+                    <label for="fuel_chg">Fuel Chargeable</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Section: Operational ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">👷 Operational</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-2">
+              <div class="form-field">
+                <label class="field-label">Assigned Operator</label>
+                <input class="field-input link-input" type="text" value="Rajesh Kumar" placeholder="Search Employee...">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Operator Notes</label>
+                <input class="field-input" type="text" value="Experienced in heavy excavation, bilingual" placeholder="Notes...">
+              </div>
+            </div>
+            <div class="field-row col-1">
+              <div class="form-field">
+                <label class="field-label">Site Instructions</label>
+                <textarea class="field-input" rows="3" style="resize:vertical;">Work to be carried out in two shifts (6AM–6PM and 6PM–6AM). All safety protocols as per NH-48 project guidelines must be strictly followed. Equipment to report at site gate by 5:45 AM each day.</textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Section: Audit & Control ══ -->
+        <div class="form-section">
+          <div class="section-head" onclick="toggleSection(this)">
+            <span class="section-label">🔒 Audit &amp; Control</span>
+            <span class="section-toggle open">▾</span>
+          </div>
+          <div class="section-body">
+            <div class="field-row col-3">
+              <div class="form-field">
+                <label class="field-label">Approved By</label>
+                <input class="field-input link-input" type="text" value="Amit Shah (GM - Operations)" placeholder="Search User...">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Approval Date</label>
+                <input class="field-input" type="date" value="2025-01-18">
+              </div>
+              <div class="form-field">
+                <label class="field-label">Remarks</label>
+                <input class="field-input" type="text" value="Pre-approved by management. Priority project." placeholder="Internal remarks...">
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ══ Summary Strip (System / Derived) ══ -->
+        <div class="summary-strip">
+          <div class="summary-item">
+            <div class="summary-label">Total Contract Value</div>
+            <div class="summary-value blue">₹ 18,45,000</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Contract Duration</div>
+            <div class="summary-value">181 Days</div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Active Equipment</div>
+            <div class="summary-value green">3</div>
+          </div>
+        </div>
+
+      </div><!-- /form-body -->
+    </div><!-- /form-main -->
+
+    <!-- Sidebar -->
+    <div class="form-sidebar">
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-head">Document Info</div>
+        <div class="sidebar-card-body">
+          <div class="sidebar-item">
+            <span class="sidebar-key">Status</span>
+            <span class="sidebar-val orange">Draft</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Created By</span>
+            <span class="sidebar-val">Anil Kumar</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Modified</span>
+            <span class="sidebar-val">Today, 10:32</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Amended From</span>
+            <span class="sidebar-val">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-head">Quick Summary</div>
+        <div class="sidebar-card-body">
+          <div class="sidebar-item">
+            <span class="sidebar-key">Customer</span>
+            <span class="sidebar-val">L&T Ltd</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Start Date</span>
+            <span class="sidebar-val">01 Feb 2025</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">End Date</span>
+            <span class="sidebar-val">31 Jul 2025</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Advance Pending</span>
+            <span class="sidebar-val orange">₹ 1,00,000</span>
+          </div>
+          <div class="sidebar-item">
+            <span class="sidebar-key">Equipment Count</span>
+            <span class="sidebar-val green">3</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-card">
+        <div class="sidebar-card-head">Activity</div>
+        <div class="sidebar-card-body">
+          <div class="timeline-item">
+            <div class="tl-dot"></div>
+            <div>
+              <div class="tl-text">Contract created by Anil Kumar</div>
+              <div class="tl-time">15 Jan 2025, 9:10 AM</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-dot orange"></div>
+            <div>
+              <div class="tl-text">Advance ₹1,50,000 received</div>
+              <div class="tl-time">17 Jan 2025, 2:45 PM</div>
+            </div>
+          </div>
+          <div class="timeline-item">
+            <div class="tl-dot green"></div>
+            <div>
+              <div class="tl-text">Approved by Amit Shah</div>
+              <div class="tl-time">18 Jan 2025, 11:00 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /sidebar -->
+  </div><!-- /page-layout -->
+</div><!-- /page-wrapper -->
+
+<script>
+  function toggleSection(head) {
+    const toggle = head.querySelector('.section-toggle');
+    const body = head.nextElementSibling;
+    if (body && (body.classList.contains('section-body') || body.classList.contains('child-table-wrapper'))) {
+      const visible = body.style.display !== 'none';
+      body.style.display = visible ? 'none' : '';
+      toggle.classList.toggle('open', !visible);
+    }
+  }
+
+  // Row delete
+  document.querySelectorAll('.row-del').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const row = this.closest('tr');
+      if (row) row.remove();
+      renumberRows();
+    });
+  });
+
+  function renumberRows() {
+    document.querySelectorAll('.child-table tbody tr').forEach((tr, i) => {
+      const idx = tr.querySelector('.row-idx');
+      if (idx) idx.textContent = i + 1;
+    });
+  }
+
+  // Add row
+  document.querySelector('.add-row-btn').addEventListener('click', function() {
+    const tbody = document.querySelector('.child-table tbody');
+    const idx = tbody.rows.length + 1;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="row-idx">${idx}</td>
+      <td><input type="text" placeholder="Equipment..."></td>
+      <td><select><option>Excavator</option><option>Backhoe Loader</option><option>Bulldozer</option><option>Compactor</option><option>Crane</option></select></td>
+      <td><input type="text" placeholder="Reg No."></td>
+      <td><input type="text" placeholder="Make / Model"></td>
+      <td><input type="text" placeholder="Capacity" style="width:80px"></td>
+      <td><input type="number" placeholder="0" style="width:70px"></td>
+      <td><select><option>Per Hour</option><option>Per Day</option><option>Per Month</option></select></td>
+      <td><input type="number" placeholder="0" style="width:60px"></td>
+      <td><input type="checkbox"></td>
+      <td><input type="checkbox"></td>
+      <td class="row-del" title="Remove row">✕</td>
+    `;
+    tr.querySelector('.row-del').addEventListener('click', function() {
+      tr.remove(); renumberRows();
+    });
+    tbody.appendChild(tr);
+    tr.querySelector('input').focus();
+  });
+</script>
+</body>
+</html>

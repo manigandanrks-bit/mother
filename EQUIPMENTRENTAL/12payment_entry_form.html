@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Entry</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f7;
+            color: #1f272e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout-main {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .container {
+            padding: 0;
+        }
+
+        /* Page Head */
+        .page-head {
+            background: white;
+            border-bottom: 1px solid #d1d8dd;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .page-head-content {
+            padding: 11px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1f272e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator-pill.blue {
+            background-color: #E8F5FF;
+            color: #0089FF;
+        }
+
+        .indicator-pill.blue::before {
+            background-color: #0089FF;
+        }
+
+        .page-head-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            color: #1f272e;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #2490EF 0%, #1A7BC6 100%);
+            color: white;
+            border-color: #2490EF;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #1A7BC6 0%, #15629E 100%);
+            border-color: #1A7BC6;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4C5A67;
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, #0A6F34 0%, #085D2A 100%);
+            color: white;
+            border-color: #0A6F34;
+        }
+
+        /* Form Layout */
+        .page-content {
+            padding: 15px;
+        }
+
+        .form-layout {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #d1d8dd;
+        }
+
+        .form-section {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-head {
+            padding: 12px 15px;
+            background: #fafbfc;
+            border-bottom: 1px solid #ebeff2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-head:hover {
+            background: #f5f7fa;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .collapse-icon {
+            color: #8d99a6;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .section-head.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-body.hidden {
+            display: none;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            grid-column: span 12;
+        }
+
+        .form-group.col-3 {
+            grid-column: span 3;
+        }
+
+        .form-group.col-4 {
+            grid-column: span 4;
+        }
+
+        .form-group.col-6 {
+            grid-column: span 6;
+        }
+
+        .form-group.col-8 {
+            grid-column: span 8;
+        }
+
+        .form-group.col-12 {
+            grid-column: span 12;
+        }
+
+        /* Form Controls */
+        .control-label {
+            font-size: 12px;
+            color: #6c7680;
+            margin-bottom: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reqd {
+            color: #ff5858;
+            font-weight: 700;
+        }
+
+        .control-input {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1f272e;
+            background: white;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2490ef;
+            box-shadow: 0 0 0 3px rgba(36, 144, 239, 0.1);
+        }
+
+        input:disabled,
+        select:disabled,
+        textarea:disabled {
+            background-color: #f5f7fa;
+            color: #8d99a6;
+            cursor: not-allowed;
+            border-color: #e8ecef;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .link-field {
+            position: relative;
+        }
+
+        .link-field input {
+            padding-right: 32px;
+        }
+
+        .link-field::after {
+            content: '🔗';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .help-box {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #E8F5FF;
+            border-left: 3px solid #2490EF;
+            border-radius: 0 4px 4px 0;
+            font-size: 12px;
+            color: #6c7680;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #8d99a6;
+            margin-top: 4px;
+        }
+
+        .control-value {
+            padding: 7px 10px;
+            background: #f8f9fa;
+            border: 1px solid #e8ecef;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #2490ef;
+            font-weight: 700;
+        }
+
+        /* Currency Input */
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input input {
+            padding-left: 28px;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Payment Type Toggle */
+        .payment-type-toggle {
+            display: flex;
+            gap: 0;
+            background: #f5f7fa;
+            border-radius: 6px;
+            padding: 4px;
+            border: 1px solid #d1d8dd;
+        }
+
+        .payment-type-option {
+            flex: 1;
+            padding: 8px 16px;
+            border: none;
+            background: transparent;
+            color: #6c7680;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: all 0.15s;
+        }
+
+        .payment-type-option.active {
+            background: white;
+            color: #2490ef;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+        }
+
+        /* Summary Box */
+        .summary-box {
+            background: linear-gradient(135deg, #E6F7ED 0%, #E8F5FF 100%);
+            border: 2px solid #0A6F34;
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 15px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(10, 111, 52, 0.2);
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+            padding-top: 15px;
+            margin-top: 5px;
+            border-top: 2px solid #0A6F34;
+        }
+
+        .summary-label {
+            font-size: 13px;
+            color: #1f272e;
+            font-weight: 500;
+        }
+
+        .summary-value {
+            font-size: 14px;
+            color: #1f272e;
+            font-weight: 600;
+        }
+
+        .summary-row:last-child .summary-label {
+            font-size: 15px;
+            color: #0A6F34;
+            font-weight: 700;
+        }
+
+        .summary-row:last-child .summary-value {
+            font-size: 20px;
+            color: #0A6F34;
+            font-weight: 700;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 15px;
+            background: #fafbfc;
+            border-top: 1px solid #ebeff2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .form-attachments {
+            color: #6c7680;
+            font-size: 12px;
+        }
+
+        .form-assignments {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Menu Button Group */
+        .menu-btn-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-btn-group .btn {
+            border-radius: 0;
+            border-right: none;
+        }
+
+        .menu-btn-group .btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .menu-btn-group .btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-right: 1px solid #d1d8dd;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-group.col-3,
+            .form-group.col-4,
+            .form-group.col-6,
+            .form-group.col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-head-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .page-head-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-main">
+        <div class="container">
+            <!-- Page Head -->
+            <div class="page-head">
+                <div class="page-head-content">
+                    <div class="page-title-area">
+                        <div class="page-title">
+                            <span class="title-text">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                                    <path d="M16 6L8 14L4 10L5.5 8.5L8 11L14.5 4.5L16 6ZM8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14C9.0929 14 10.1175 13.6955 11 13.1707V18H13V15H16V13H13V11.1707C13.8825 10.6455 14.6455 9.88251 15.1707 9H18V7H15.8293C15.9398 8.6955 17 8 17 8C17 4.68629 14.3137 2 11 2H8Z" fill="currentColor"/>
+                                </svg>
+                                New Payment Entry 1
+                            </span>
+                        </div>
+                        <span class="indicator-pill blue" id="statusPill">Draft</span>
+                    </div>
+                    <div class="page-head-actions">
+                        <div class="menu-btn-group">
+                            <button class="btn btn-secondary">
+                                <span>Menu</span>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 7px 10px;">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary">
+                            <span>Save</span>
+                        </button>
+                        <button class="btn btn-success">
+                            <span>Submit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="form-layout">
+                    
+                    <!-- Section: Payment Information -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Payment Information</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-4">
+                                    <label class="control-label">Payment Entry No</label>
+                                    <div class="control-input">
+                                        <input type="text" placeholder="Set by Naming Series" disabled value="">
+                                    </div>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label class="control-label">Posting Date <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <input type="date" value="2026-02-24">
+                                    </div>
+                                </div>
+                                <div class="form-group col-4">
+                                    <label class="control-label">Payment Status <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <select id="paymentStatus">
+                                            <option value="">Select...</option>
+                                            <option value="Draft" selected>Draft</option>
+                                            <option value="Submitted">Submitted</option>
+                                            <option value="Cleared">Cleared</option>
+                                            <option value="Reconciled">Reconciled</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Payment Type <span class="reqd">*</span></label>
+                                    <div class="payment-type-toggle">
+                                        <button class="payment-type-option active" data-type="receive" onclick="setPaymentType('receive')">
+                                            Receive
+                                        </button>
+                                        <button class="payment-type-option" data-type="pay" onclick="setPaymentType('pay')">
+                                            Pay
+                                        </button>
+                                        <button class="payment-type-option" data-type="internal" onclick="setPaymentType('internal')">
+                                            Internal Transfer
+                                        </button>
+                                    </div>
+                                    <input type="hidden" id="paymentType" value="Receive">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Customer Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Customer Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Customer <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Customer...">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Customer master
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Customer Name</label>
+                                    <div class="control-input">
+                                        <input type="text" disabled placeholder="Auto-fetched from Customer">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Contract & Project Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Contract & Project Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Rental Contract</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Rental Contract...">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Project</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Project...">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Payment Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Payment Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Mode of Payment <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <select>
+                                            <option value="">Select...</option>
+                                            <option value="Cash">Cash</option>
+                                            <option value="Bank Transfer" selected>Bank Transfer</option>
+                                            <option value="Cheque">Cheque</option>
+                                            <option value="Credit Card">Credit Card</option>
+                                            <option value="Debit Card">Debit Card</option>
+                                            <option value="UPI">UPI</option>
+                                            <option value="NEFT/RTGS">NEFT/RTGS</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Paid Amount</label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" id="paidAmount" step="0.01" min="0" placeholder="0.00" value="50000.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Amount paid by customer
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Received Amount <span class="reqd">*</span></label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" id="receivedAmount" step="0.01" min="0" placeholder="0.00" value="50000.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Amount received in account
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Account Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Account Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Paid From Account</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Customer's Account" value="Debtors - Customer">
+                                    </div>
+                                    <div class="help-text">
+                                        Customer's debtor account
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Paid To Account <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Bank/Cash Account...">
+                                    </div>
+                                    <div class="help-text">
+                                        Company's bank or cash account
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Reference Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Reference Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Reference Invoice</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Sales Invoice...">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to outstanding invoice being paid
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Reference No</label>
+                                    <div class="control-input">
+                                        <input type="text" placeholder="Cheque/Transaction number">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Reference Date</label>
+                                    <div class="control-input">
+                                        <input type="date">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Note:</strong> Enter cheque number, transaction ID, or bank reference number for reconciliation purposes. This helps in tracking and matching payments with bank statements.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Amount Allocation -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Amount Allocation</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Outstanding Amount</label>
+                                    <div class="control-value" id="outstandingAmount">
+                                        ₹ 75,000.00
+                                    </div>
+                                    <div class="help-text">
+                                        Total outstanding from customer
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Unallocated Amount</label>
+                                    <div class="control-value" id="unallocatedAmount" style="color: #F79009;">
+                                        ₹ 0.00
+                                    </div>
+                                    <div class="help-text">
+                                        Amount not allocated to any invoice
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="summary-box">
+                                <div class="summary-row">
+                                    <span class="summary-label">Received Amount</span>
+                                    <span class="summary-value" id="summaryReceived">₹ 50,000.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">Outstanding Amount</span>
+                                    <span class="summary-value" id="summaryOutstanding">₹ 75,000.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span class="summary-label">REMAINING BALANCE</span>
+                                    <span class="summary-value" id="remainingBalance">₹ 25,000.00</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Additional Information -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Additional Information</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Remarks</label>
+                                    <div class="control-input">
+                                        <textarea placeholder="Enter payment notes, bank details, or additional information..."></textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Approval Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Approval Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Approved By</label>
+                                    <div class="control-input link-field">
+                                        <input type="text" disabled placeholder="Set on approval">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Approval Date</label>
+                                    <div class="control-input">
+                                        <input type="date" disabled>
+                                    </div>
+                                    <div class="help-text">
+                                        Set automatically on approval
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Footer -->
+                    <div class="form-footer">
+                        <div class="form-attachments">
+                            <span style="color: #8d99a6;">📎 0 Attachments</span>
+                        </div>
+                        <div class="form-assignments">
+                            <span style="color: #8d99a6; font-size: 12px;">Modified: Just now</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle section collapse
+        function toggleSection(element) {
+            const sectionBody = element.nextElementSibling;
+            
+            if (sectionBody.classList.contains('hidden')) {
+                sectionBody.classList.remove('hidden');
+                element.classList.remove('collapsed');
+            } else {
+                sectionBody.classList.add('hidden');
+                element.classList.add('collapsed');
+            }
+        }
+
+        // Set payment type
+        function setPaymentType(type) {
+            const buttons = document.querySelectorAll('.payment-type-option');
+            buttons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.dataset.type === type) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            const paymentTypeInput = document.getElementById('paymentType');
+            if (type === 'receive') {
+                paymentTypeInput.value = 'Receive';
+            } else if (type === 'pay') {
+                paymentTypeInput.value = 'Pay';
+            } else {
+                paymentTypeInput.value = 'Internal Transfer';
+            }
+        }
+
+        // Calculate unallocated amount and remaining balance
+        function calculateAmounts() {
+            const receivedAmount = parseFloat(document.getElementById('receivedAmount').value) || 0;
+            const outstandingAmount = 75000; // Fixed for demo
+            
+            // Update summary
+            document.getElementById('summaryReceived').textContent = `₹ ${receivedAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('summaryOutstanding').textContent = `₹ ${outstandingAmount.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            // Calculate remaining balance
+            const remainingBalance = outstandingAmount - receivedAmount;
+            document.getElementById('remainingBalance').textContent = `₹ ${remainingBalance.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            
+            // For this simple example, unallocated = 0 if paid towards invoice
+            document.getElementById('unallocatedAmount').textContent = '₹ 0.00';
+        }
+
+        // Sync paid and received amounts
+        document.getElementById('paidAmount').addEventListener('input', function() {
+            document.getElementById('receivedAmount').value = this.value;
+            calculateAmounts();
+        });
+
+        document.getElementById('receivedAmount').addEventListener('input', calculateAmounts);
+
+        // Initialize calculations
+        calculateAmounts();
+
+        // Status indicator update
+        document.getElementById('paymentStatus').addEventListener('change', function() {
+            const statusPill = document.getElementById('statusPill');
+            const value = this.value;
+            
+            // Reset classes
+            statusPill.className = 'indicator-pill';
+            
+            // Apply new styling based on status
+            if (value === 'Draft') {
+                statusPill.className = 'indicator-pill blue';
+                statusPill.textContent = 'Draft';
+            } else if (value === 'Submitted') {
+                statusPill.style.backgroundColor = '#FFF9E6';
+                statusPill.style.color = '#F79009';
+                statusPill.textContent = 'Submitted';
+            } else if (value === 'Cleared') {
+                statusPill.style.backgroundColor = '#E6F7ED';
+                statusPill.style.color = '#0A6F34';
+                statusPill.textContent = 'Cleared';
+            } else if (value === 'Reconciled') {
+                statusPill.style.backgroundColor = '#E0E7FF';
+                statusPill.style.color = '#4C51BF';
+                statusPill.textContent = 'Reconciled';
+            } else if (value === 'Cancelled') {
+                statusPill.style.backgroundColor = '#FFEAEA';
+                statusPill.style.color = '#C92A2A';
+                statusPill.textContent = 'Cancelled';
+            } else {
+                statusPill.className = 'indicator-pill blue';
+                statusPill.textContent = value || 'Draft';
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truck Hiring Contract</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f7;
+            color: #1f272e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout-main {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .container {
+            padding: 0;
+        }
+
+        /* Page Head */
+        .page-head {
+            background: white;
+            border-bottom: 1px solid #d1d8dd;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .page-head-content {
+            padding: 11px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1f272e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator-pill.blue {
+            background-color: #E8F5FF;
+            color: #0089FF;
+        }
+
+        .indicator-pill.blue::before {
+            background-color: #0089FF;
+        }
+
+        .page-head-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            color: #1f272e;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #2490EF 0%, #1A7BC6 100%);
+            color: white;
+            border-color: #2490EF;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #1A7BC6 0%, #15629E 100%);
+            border-color: #1A7BC6;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4C5A67;
+        }
+
+        .btn-success {
+            background: linear-gradient(180deg, #0A6F34 0%, #085D2A 100%);
+            color: white;
+            border-color: #0A6F34;
+        }
+
+        /* Form Layout */
+        .page-content {
+            padding: 15px;
+        }
+
+        .form-layout {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #d1d8dd;
+        }
+
+        .form-section {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-head {
+            padding: 12px 15px;
+            background: #fafbfc;
+            border-bottom: 1px solid #ebeff2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-head:hover {
+            background: #f5f7fa;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .collapse-icon {
+            color: #8d99a6;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .section-head.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-body.hidden {
+            display: none;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            grid-column: span 12;
+        }
+
+        .form-group.col-3 {
+            grid-column: span 3;
+        }
+
+        .form-group.col-4 {
+            grid-column: span 4;
+        }
+
+        .form-group.col-6 {
+            grid-column: span 6;
+        }
+
+        .form-group.col-8 {
+            grid-column: span 8;
+        }
+
+        .form-group.col-12 {
+            grid-column: span 12;
+        }
+
+        /* Form Controls */
+        .control-label {
+            font-size: 12px;
+            color: #6c7680;
+            margin-bottom: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reqd {
+            color: #ff5858;
+            font-weight: 700;
+        }
+
+        .control-input {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1f272e;
+            background: white;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2490ef;
+            box-shadow: 0 0 0 3px rgba(36, 144, 239, 0.1);
+        }
+
+        input:disabled,
+        select:disabled,
+        textarea:disabled {
+            background-color: #f5f7fa;
+            color: #8d99a6;
+            cursor: not-allowed;
+            border-color: #e8ecef;
+        }
+
+        .link-field {
+            position: relative;
+        }
+
+        .link-field input {
+            padding-right: 32px;
+        }
+
+        .link-field::after {
+            content: '🔗';
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 13px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .help-box {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #E8F5FF;
+            border-left: 3px solid #2490EF;
+            border-radius: 0 4px 4px 0;
+            font-size: 12px;
+            color: #6c7680;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #8d99a6;
+            margin-top: 4px;
+        }
+
+        /* Currency Input */
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input input {
+            padding-left: 28px;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Radio Group */
+        .radio-group {
+            display: flex;
+            gap: 20px;
+            padding: 10px 0;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="radio"] {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+            accent-color: #2490ef;
+        }
+
+        .radio-label {
+            font-size: 13px;
+            color: #1f272e;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Child Table */
+        .child-table-wrapper {
+            margin-top: 15px;
+        }
+
+        .child-table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            margin-bottom: 10px;
+        }
+
+        .child-table-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+        }
+
+        .btn-add-row {
+            padding: 5px 10px;
+            font-size: 12px;
+            background: #2490ef;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-add-row:hover {
+            background: #1A7BC6;
+        }
+
+        .grid-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .grid-table thead {
+            background: #fafbfc;
+        }
+
+        .grid-table th {
+            padding: 10px 12px;
+            text-align: left;
+            font-size: 12px;
+            font-weight: 600;
+            color: #6c7680;
+            border-bottom: 1px solid #d1d8dd;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .grid-table tbody tr {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .grid-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .grid-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .grid-table td {
+            padding: 8px 12px;
+        }
+
+        .grid-table input,
+        .grid-table select {
+            padding: 5px 8px;
+            font-size: 13px;
+        }
+
+        .grid-table .link-field::after {
+            right: 8px;
+        }
+
+        .btn-delete-row {
+            padding: 4px 8px;
+            font-size: 11px;
+            background: transparent;
+            color: #C92A2A;
+            border: 1px solid #C92A2A;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .btn-delete-row:hover {
+            background: #FFEAEA;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 15px;
+            background: #fafbfc;
+            border-top: 1px solid #ebeff2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .form-attachments {
+            color: #6c7680;
+            font-size: 12px;
+        }
+
+        .form-assignments {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Menu Button Group */
+        .menu-btn-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-btn-group .btn {
+            border-radius: 0;
+            border-right: none;
+        }
+
+        .menu-btn-group .btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .menu-btn-group .btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-right: 1px solid #d1d8dd;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-group.col-3,
+            .form-group.col-4,
+            .form-group.col-6,
+            .form-group.col-8 {
+                grid-column: span 12;
+            }
+
+            .grid-table {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-head-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .page-head-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-main">
+        <div class="container">
+            <!-- Page Head -->
+            <div class="page-head">
+                <div class="page-head-content">
+                    <div class="page-title-area">
+                        <div class="page-title">
+                            <span class="title-text">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                                    <path d="M17 3H3C2.45 3 2 3.45 2 4V16C2 16.55 2.45 17 3 17H17C17.55 17 18 16.55 18 16V4C18 3.45 17.55 3 17 3ZM17 16H3V4H17V16ZM5 6H15V8H5V6ZM5 10H15V12H5V10Z" fill="currentColor"/>
+                                </svg>
+                                New Truck Hiring Contract 1
+                            </span>
+                        </div>
+                        <span class="indicator-pill blue" id="statusPill">Draft</span>
+                    </div>
+                    <div class="page-head-actions">
+                        <div class="menu-btn-group">
+                            <button class="btn btn-secondary">
+                                <span>Menu</span>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 7px 10px;">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary">
+                            <span>Save</span>
+                        </button>
+                        <button class="btn btn-success">
+                            <span>Submit</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="form-layout">
+                    
+                    <!-- Section: Contract Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Contract Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Customer <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Customer...">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Customer master
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Project / Site <span class="reqd">*</span></label>
+                                    <div class="control-input link-field">
+                                        <input type="text" placeholder="Select Project/Site...">
+                                    </div>
+                                    <div class="help-text">
+                                        Link to Project/Site master
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Contract Status <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <select id="contractStatus">
+                                            <option value="">Select...</option>
+                                            <option value="Draft" selected>Draft</option>
+                                            <option value="Active">Active</option>
+                                            <option value="On Hold">On Hold</option>
+                                            <option value="Completed">Completed</option>
+                                            <option value="Cancelled">Cancelled</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Contract Terms -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Contract Terms</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Contract Type <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <select id="contractType">
+                                            <option value="">Select...</option>
+                                            <option value="Per Trip" selected>Per Trip</option>
+                                            <option value="Per KM">Per KM</option>
+                                            <option value="Per Ton">Per Ton</option>
+                                            <option value="Per Hour">Per Hour</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label" id="rateLabel">Rate per Trip <span class="reqd">*</span></label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" step="0.01" min="0" placeholder="0.00" value="2500.00">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Start Date <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <input type="date" value="2026-02-24">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">End Date</label>
+                                    <div class="control-input">
+                                        <input type="date" value="2026-05-24">
+                                    </div>
+                                    <div class="help-text">
+                                        Leave blank for open-ended contracts
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Additional Terms -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Additional Terms</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Fuel <span class="reqd">*</span></label>
+                                    <div class="radio-group">
+                                        <div class="radio-item">
+                                            <input type="radio" id="fuelIncluded" name="fuel" value="Included" checked>
+                                            <label class="radio-label" for="fuelIncluded">Included</label>
+                                        </div>
+                                        <div class="radio-item">
+                                            <input type="radio" id="fuelExcluded" name="fuel" value="Excluded">
+                                            <label class="radio-label" for="fuelExcluded">Excluded</label>
+                                        </div>
+                                    </div>
+                                    <div class="help-text">
+                                        Specify if fuel cost is included in the contract rate
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Advance Amount</label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" step="0.01" min="0" placeholder="0.00" value="50000.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Advance payment received from customer
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Note:</strong> Contract terms define the billing structure. Ensure all parties agree on fuel inclusion, rates, and payment terms before contract activation.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Contract Vehicles (Child Table) -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Contract Vehicles</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="child-table-wrapper">
+                                <div class="child-table-header">
+                                    <span class="child-table-title">Vehicles assigned to this contract</span>
+                                    <button class="btn-add-row" onclick="addVehicleRow()">
+                                        <span>+</span> Add Row
+                                    </button>
+                                </div>
+                                
+                                <table class="grid-table" id="vehicleTable">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 5%;">#</th>
+                                            <th style="width: 35%;">Vehicle <span class="reqd">*</span></th>
+                                            <th style="width: 25%;">Agreed Rate <span class="reqd">*</span></th>
+                                            <th style="width: 25%;">Expected Trips/Day</th>
+                                            <th style="width: 10%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>1</td>
+                                            <td>
+                                                <div class="link-field">
+                                                    <input type="text" placeholder="Select Vehicle..." value="KA-01-AB-1234">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="currency-input">
+                                                    <span class="currency-symbol">₹</span>
+                                                    <input type="number" step="0.01" value="2500.00">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" step="1" min="0" value="4">
+                                            </td>
+                                            <td>
+                                                <button class="btn-delete-row" onclick="deleteVehicleRow(this)">Delete</button>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>2</td>
+                                            <td>
+                                                <div class="link-field">
+                                                    <input type="text" placeholder="Select Vehicle..." value="KA-02-CD-5678">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <div class="currency-input">
+                                                    <span class="currency-symbol">₹</span>
+                                                    <input type="number" step="0.01" value="2500.00">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" step="1" min="0" value="3">
+                                            </td>
+                                            <td>
+                                                <button class="btn-delete-row" onclick="deleteVehicleRow(this)">Delete</button>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="help-box">
+                                <strong>Contract Vehicles:</strong> Specify individual rates and expected trip counts for each vehicle. This allows different vehicles to have varying rates even within the same contract.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Footer -->
+                    <div class="form-footer">
+                        <div class="form-attachments">
+                            <span style="color: #8d99a6;">📎 0 Attachments</span>
+                        </div>
+                        <div class="form-assignments">
+                            <span style="color: #8d99a6; font-size: 12px;">Modified: Just now</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let vehicleRowCounter = 2;
+
+        // Toggle section collapse
+        function toggleSection(element) {
+            const sectionBody = element.nextElementSibling;
+            
+            if (sectionBody.classList.contains('hidden')) {
+                sectionBody.classList.remove('hidden');
+                element.classList.remove('collapsed');
+            } else {
+                sectionBody.classList.add('hidden');
+                element.classList.add('collapsed');
+            }
+        }
+
+        // Update rate label based on contract type
+        document.getElementById('contractType').addEventListener('change', function() {
+            const rateLabel = document.getElementById('rateLabel');
+            const value = this.value;
+            
+            if (value === 'Per Trip') {
+                rateLabel.innerHTML = 'Rate per Trip <span class="reqd">*</span>';
+            } else if (value === 'Per KM') {
+                rateLabel.innerHTML = 'Rate per KM <span class="reqd">*</span>';
+            } else if (value === 'Per Ton') {
+                rateLabel.innerHTML = 'Rate per Ton <span class="reqd">*</span>';
+            } else if (value === 'Per Hour') {
+                rateLabel.innerHTML = 'Rate per Hour <span class="reqd">*</span>';
+            }
+        });
+
+        // Status indicator update
+        document.getElementById('contractStatus').addEventListener('change', function() {
+            const statusPill = document.getElementById('statusPill');
+            const value = this.value;
+            
+            statusPill.className = 'indicator-pill';
+            
+            if (value === 'Draft') {
+                statusPill.className = 'indicator-pill blue';
+                statusPill.textContent = 'Draft';
+            } else if (value === 'Active') {
+                statusPill.style.backgroundColor = '#E6F7ED';
+                statusPill.style.color = '#0A6F34';
+                statusPill.textContent = 'Active';
+            } else if (value === 'On Hold') {
+                statusPill.style.backgroundColor = '#FFF9E6';
+                statusPill.style.color = '#F79009';
+                statusPill.textContent = 'On Hold';
+            } else if (value === 'Completed') {
+                statusPill.style.backgroundColor = '#E0E7FF';
+                statusPill.style.color = '#4C51BF';
+                statusPill.textContent = 'Completed';
+            } else if (value === 'Cancelled') {
+                statusPill.style.backgroundColor = '#FFEAEA';
+                statusPill.style.color = '#C92A2A';
+                statusPill.textContent = 'Cancelled';
+            } else {
+                statusPill.className = 'indicator-pill blue';
+                statusPill.textContent = value || 'Draft';
+            }
+        });
+
+        // Add vehicle row to child table
+        function addVehicleRow() {
+            vehicleRowCounter++;
+            const tbody = document.querySelector('#vehicleTable tbody');
+            const newRow = document.createElement('tr');
+            
+            newRow.innerHTML = `
+                <td>${vehicleRowCounter}</td>
+                <td>
+                    <div class="link-field">
+                        <input type="text" placeholder="Select Vehicle...">
+                    </div>
+                </td>
+                <td>
+                    <div class="currency-input">
+                        <span class="currency-symbol">₹</span>
+                        <input type="number" step="0.01" placeholder="0.00">
+                    </div>
+                </td>
+                <td>
+                    <input type="number" step="1" min="0" placeholder="0">
+                </td>
+                <td>
+                    <button class="btn-delete-row" onclick="deleteVehicleRow(this)">Delete</button>
+                </td>
+            `;
+            
+            tbody.appendChild(newRow);
+        }
+
+        // Delete vehicle row from child table
+        function deleteVehicleRow(button) {
+            const row = button.closest('tr');
+            row.remove();
+            
+            // Renumber rows
+            const rows = document.querySelectorAll('#vehicleTable tbody tr');
+            rows.forEach((row, index) => {
+                row.querySelector('td:first-child').textContent = index + 1;
+            });
+            
+            vehicleRowCounter = rows.length;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment Availability & Allocation - ERPNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --blue: #5e64ff;
+    --blue-light: #f0f3ff;
+    --green: #28a745;
+    --orange: #ff7f00;
+    --red: #e24c4b;
+    --teal: #17a2b8;
+    --yellow: #ffc107;
+    --gray-50:  #f8f9fa;
+    --gray-100: #f1f3f4;
+    --gray-200: #e8eaed;
+    --gray-300: #d3d7de;
+    --gray-400: #adb5bd;
+    --gray-500: #868e96;
+    --gray-600: #6c757d;
+    --gray-700: #495057;
+    --gray-800: #343a40;
+    --gray-900: #212529;
+    --border:   #d1d8dd;
+    --shadow:   0 1px 3px rgba(0,0,0,0.08);
+    --font:     'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --nav-h:    48px;
+  }
+
+  body {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--gray-800);
+    background: #f0f2f5;
+    min-height: 100vh;
+  }
+
+  /* ═══════════════════════════════════
+     NAVBAR
+  ═══════════════════════════════════ */
+  .navbar {
+    height: var(--nav-h);
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 200;
+    box-shadow: var(--shadow);
+  }
+  .navbar-brand { font-weight: 700; font-size: 15px; color: var(--blue); letter-spacing: -.3px; }
+  .navbar-divider { color: var(--gray-300); font-size: 18px; line-height: 1; }
+  .navbar-module { font-size: 13px; color: var(--gray-600); }
+  .navbar-right { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+  .nav-icon-btn {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: none; border: none; cursor: pointer; color: var(--gray-500);
+    font-size: 15px; transition: background .15s;
+  }
+  .nav-icon-btn:hover { background: var(--gray-100); }
+  .nav-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* ═══════════════════════════════════
+     BREADCRUMB
+  ═══════════════════════════════════ */
+  .breadcrumb {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    padding: 7px 20px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: var(--gray-500);
+  }
+  .breadcrumb a { color: var(--blue); text-decoration: none; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb-sep { color: var(--gray-300); }
+
+  /* ═══════════════════════════════════
+     PAGE LAYOUT
+  ═══════════════════════════════════ */
+  .page-wrapper {
+    max-width: 1140px;
+    margin: 18px auto;
+    padding: 0 20px 80px;
+  }
+  .page-layout {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .form-area   { flex: 1; min-width: 0; }
+  .sidebar-area { width: 248px; flex-shrink: 0; }
+
+  /* ═══════════════════════════════════
+     FORM CARD
+  ═══════════════════════════════════ */
+  .form-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* ── Toolbar ── */
+  .form-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--border);
+    background: #fff;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 5px 11px;
+    border-radius: 4px;
+    font-size: 12px; font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    font-family: var(--font);
+    transition: background .12s, border-color .12s;
+    line-height: 1.4;
+  }
+  .btn-primary  { background: var(--blue);   color:#fff; border-color:var(--blue); }
+  .btn-primary:hover  { background: #4c52e0; }
+  .btn-default  { background: #fff; color:var(--gray-700); border-color:var(--border); }
+  .btn-default:hover  { background: var(--gray-50); }
+  .btn-success  { background: var(--green);  color:#fff; border-color:var(--green); }
+  .btn-success:hover  { background: #218838; }
+  .btn-teal     { background: var(--teal);   color:#fff; border-color:var(--teal); }
+  .btn-warning  { background:#fff; color:var(--orange); border-color:var(--border); }
+  .toolbar-spacer { flex: 1; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 11px;
+    border-radius: 12px;
+    font-size: 11px; font-weight: 600;
+    border: 1px solid;
+  }
+  .badge-allocated  { background:#d4edda; color:#155724; border-color:#28a745; }
+  .badge-available  { background:#cce5ff; color:#004085; border-color:#9ecbf5; }
+  .badge-draft      { background:#e2e8f0; color:#475569; border-color:#cbd5e1; }
+  .badge-conflict   { background:#f8d7da; color:#721c24; border-color:var(--red); }
+
+  /* ── Doc Title Row ── */
+  .doc-title-row {
+    padding: 14px 20px 12px;
+    border-bottom: 1px solid var(--gray-100);
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .doc-icon {
+    width: 42px; height: 42px;
+    border-radius: 8px;
+    background: #e8f4fd;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .doc-title-text .title  { font-size: 17px; font-weight: 600; color: var(--gray-900); line-height: 1.25; }
+  .doc-title-text .subtitle { font-size: 11.5px; color: var(--gray-500); margin-top: 2px; }
+  .doc-id-block { margin-left: auto; text-align: right; }
+  .doc-id-block .id   { font-size: 13px; font-weight: 600; color: var(--blue); }
+  .doc-id-block .dt   { font-size: 11px; color: var(--gray-500); margin-top: 2px; }
+
+  /* ═══════════════════════════════════
+     SECTIONS
+  ═══════════════════════════════════ */
+  .form-section { border-bottom: 1px solid var(--gray-100); }
+  .form-section:last-child { border-bottom: none; }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 20px;
+    background: var(--gray-50);
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer;
+    user-select: none;
+    transition: background .12s;
+  }
+  .section-head:hover { background: var(--gray-100); }
+
+  .section-head .s-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .55px;
+    color: var(--gray-600);
+  }
+  .section-head .s-toggle {
+    margin-left: auto;
+    color: var(--gray-400);
+    font-size: 13px;
+    transition: transform .2s;
+    display: inline-block;
+  }
+  .section-head .s-toggle.open { transform: rotate(180deg); }
+  .section-body { padding: 14px 20px; }
+
+  /* ═══════════════════════════════════
+     FIELD GRID
+  ═══════════════════════════════════ */
+  .frow { display: grid; gap: 0 18px; margin-bottom: 2px; }
+  .frow.c1 { grid-template-columns: 1fr; }
+  .frow.c2 { grid-template-columns: 1fr 1fr; }
+  .frow.c3 { grid-template-columns: 1fr 1fr 1fr; }
+  .frow.c4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+  .ff {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-bottom: 11px;
+  }
+  .ff-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--gray-600);
+    display: flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .ff-label .req { color: var(--red); font-size: 10px; }
+
+  /* ── Input variants ── */
+  .fi {
+    font-family: var(--font);
+    font-size: 13px;
+    color: var(--gray-900);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 5px 9px;
+    background: #fff;
+    width: 100%;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .fi:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(94,100,255,.14); }
+  .fi[readonly], .fi[disabled] { background: var(--gray-50); color: var(--gray-500); cursor: default; }
+
+  /* link field — chain icon */
+  .fi.link {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23adb5bd' stroke-width='2'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    padding-right: 26px;
+  }
+
+  /* derived / read-only with colour */
+  .fi.blue-ro  { background:#f0f3ff; color:var(--blue);  font-weight:600; border-color:#c5c8ff; cursor:default; }
+  .fi.green-ro { background:#f0fdf4; color:var(--green); font-weight:600; border-color:#b2dfca; cursor:default; }
+  .fi.orange-ro{ background:#fff8f0; color:var(--orange);font-weight:600; border-color:#fcd9b0; cursor:default; }
+  .fi.gray-ro  { background:var(--gray-50); color:var(--gray-500); cursor:default; }
+
+  /* Equipment Status pill inside field */
+  .status-pill-wrap { display:flex; align-items:center; margin-top:3px; }
+  .eq-status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 11px;
+    border-radius: 12px;
+    font-size: 12px; font-weight: 600;
+    border: 1px solid;
+  }
+  .pill-allocated { background:#d4edda; color:#155724; border-color:#28a745; }
+  .pill-available { background:#cce5ff; color:#004085; border-color:#9ecbf5; }
+  .pill-maintenance { background:#fff3cd; color:#856404; border-color:#ffc107; }
+
+  /* checkbox field */
+  .check-row {
+    display: flex; align-items: center; gap: 7px;
+    padding: 5px 0 10px;
+  }
+  .check-row input[type=checkbox] {
+    width: 14px; height: 14px;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+  .check-row label { font-size: 12px; color:var(--gray-700); cursor:pointer; font-weight:500; }
+
+  /* ═══════════════════════════════════
+     AVAILABILITY CALENDAR WIDGET
+  ═══════════════════════════════════ */
+  .cal-widget {
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .cal-header {
+    background: linear-gradient(135deg,#1e3a5f,#2563eb);
+    color:#fff;
+    padding: 8px 14px;
+    display: flex; justify-content:space-between; align-items:center;
+    font-size: 11px; font-weight:600; letter-spacing:.3px;
+  }
+  .cal-header .cal-nav { display:flex; gap:8px; align-items:center; }
+  .cal-nav-btn {
+    background:rgba(255,255,255,.15); border:none; color:#fff;
+    width:22px; height:22px; border-radius:3px; cursor:pointer;
+    font-size:12px; display:flex;align-items:center;justify-content:center;
+  }
+  .cal-nav-btn:hover { background:rgba(255,255,255,.25); }
+  .cal-grid { padding:10px 12px; }
+  .cal-days-head {
+    display:grid; grid-template-columns:repeat(7,1fr);
+    text-align:center; font-size:10px; font-weight:600;
+    color:var(--gray-500); margin-bottom:5px; gap:2px;
+    text-transform:uppercase; letter-spacing:.3px;
+  }
+  .cal-days {
+    display:grid; grid-template-columns:repeat(7,1fr);
+    gap:3px;
+  }
+  .cal-day {
+    aspect-ratio:1; display:flex;align-items:center;justify-content:center;
+    border-radius:4px; font-size:11px; font-weight:500; cursor:default;
+    border:1px solid transparent;
+  }
+  .cal-day.empty   { background:none; }
+  .cal-day.avail   { background:#d4edda; color:#155724; border-color:#b2dfca; }
+  .cal-day.alloc   { background:#cce5ff; color:#004085; border-color:#9ecbf5; }
+  .cal-day.maint   { background:#fff3cd; color:#856404; border-color:#fde68a; }
+  .cal-day.today   { background:var(--blue); color:#fff; border-color:var(--blue); font-weight:700; }
+  .cal-day.other   { color:var(--gray-300); }
+  .cal-day.allocated-range { background:#bfdbfe; color:#1e40af; border-color:#93c5fd; font-weight:600; }
+  .cal-legend {
+    display:flex; gap:10px; flex-wrap:wrap;
+    padding:8px 12px 10px; border-top:1px solid var(--gray-100);
+    font-size:10px;
+  }
+  .cal-leg-item { display:flex;align-items:center;gap:4px;color:var(--gray-600); }
+  .cal-leg-dot  { width:10px;height:10px;border-radius:2px;border:1px solid; }
+
+  /* ═══════════════════════════════════
+     CONFLICT CHECK WIDGET
+  ═══════════════════════════════════ */
+  .conflict-box {
+    border: 1px solid #b2dfca;
+    border-radius:5px;
+    overflow:hidden;
+    margin-top:4px;
+  }
+  .conflict-box.has-conflict { border-color:var(--red); }
+  .conflict-head {
+    background:#d4edda; color:#155724;
+    padding:8px 14px;
+    font-size:11px; font-weight:600;
+    display:flex; align-items:center; gap:6px;
+  }
+  .conflict-box.has-conflict .conflict-head {
+    background:#f8d7da; color:#721c24;
+  }
+  .conflict-body { padding:10px 14px; font-size:12px; }
+  .conflict-row  { display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--gray-100);align-items:center; }
+  .conflict-row:last-child { border-bottom:none; }
+  .conflict-key  { color:var(--gray-500); width:140px;flex-shrink:0; }
+  .conflict-val  { font-weight:500; color:var(--gray-800); }
+  .conflict-val.ok   { color:var(--green); }
+  .conflict-val.warn { color:var(--orange); }
+
+  /* ═══════════════════════════════════
+     AUTO STATUS FLOW
+  ═══════════════════════════════════ */
+  .status-flow {
+    display:flex; align-items:center; gap:8px;
+    background:#f0f3ff; border:1px solid #c5c8ff;
+    border-radius:5px; padding:9px 14px;
+    margin-top:4px; flex-wrap:wrap;
+  }
+  .sf-box {
+    padding:4px 11px; border-radius:4px;
+    font-size:12px; font-weight:600; border:1px solid;
+  }
+  .sf-box.before { background:#cce5ff; color:#004085; border-color:#9ecbf5; }
+  .sf-box.after  { background:#d4edda; color:#155724; border-color:#b2dfca; }
+  .sf-arrow { color:var(--blue); font-size:16px; }
+  .sf-note  { font-size:11px; color:var(--gray-500); margin-left:4px; }
+
+  /* ═══════════════════════════════════
+     SUMMARY STRIP
+  ═══════════════════════════════════ */
+  .summary-strip {
+    display:flex;
+    border-top:2px solid var(--border);
+    background:var(--gray-50);
+    border-radius:0 0 6px 6px;
+    overflow:hidden;
+  }
+  .ss-item {
+    flex:1; padding:11px 12px; border-right:1px solid var(--border);
+    text-align:center;
+  }
+  .ss-item:last-child { border-right:none; }
+  .ss-label { font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--gray-500);margin-bottom:3px; }
+  .ss-value { font-size:14px;font-weight:700;color:var(--gray-900); }
+  .ss-value.blue   { color:var(--blue); }
+  .ss-value.green  { color:var(--green); }
+  .ss-value.orange { color:var(--orange); }
+
+  /* ═══════════════════════════════════
+     SIDEBAR
+  ═══════════════════════════════════ */
+  .sb-card {
+    background:#fff; border:1px solid var(--border); border-radius:6px;
+    margin-bottom:12px; overflow:hidden;
+  }
+  .sb-card-head {
+    padding:8px 12px; background:var(--gray-50);
+    border-bottom:1px solid var(--border);
+    font-size:11px; font-weight:600; text-transform:uppercase;
+    letter-spacing:.5px; color:var(--gray-600);
+  }
+  .sb-card-body { padding:10px 12px; }
+  .sb-row {
+    display:flex; justify-content:space-between; align-items:flex-start;
+    padding:5px 0; border-bottom:1px solid var(--gray-100); font-size:12px;
+    gap:6px;
+  }
+  .sb-row:last-child { border-bottom:none; }
+  .sb-key { color:var(--gray-500); flex-shrink:0; }
+  .sb-val { font-weight:500; color:var(--gray-800); text-align:right; }
+  .sb-val.blue   { color:var(--blue); }
+  .sb-val.green  { color:var(--green); }
+  .sb-val.orange { color:var(--orange); }
+  .sb-val.red    { color:var(--red); }
+
+  /* Utilization bars */
+  .util-row { padding:5px 0; border-bottom:1px solid var(--gray-100); }
+  .util-row:last-child { border-bottom:none; }
+  .util-header { display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px; }
+  .util-key { color:var(--gray-500); }
+  .util-val { font-weight:600; }
+  .util-track { height:6px; background:var(--gray-200); border-radius:3px; overflow:hidden; }
+  .util-fill  { height:100%; border-radius:3px; }
+
+  /* Timeline */
+  .tl-item { display:flex;gap:8px;padding:6px 0;border-bottom:1px solid var(--gray-100);font-size:11px; }
+  .tl-item:last-child { border-bottom:none; }
+  .tl-dot {
+    width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:3px;
+  }
+  .dot-blue   { background:var(--blue); }
+  .dot-green  { background:var(--green); }
+  .dot-orange { background:var(--orange); }
+  .dot-red    { background:var(--red); }
+  .tl-text    { color:var(--gray-600); line-height:1.4; }
+  .tl-time    { color:var(--gray-400); margin-top:1px; }
+
+  /* ── Misc ── */
+  .section-divider {
+    display:flex; align-items:center; gap:8px;
+    font-size:11px; font-weight:600; color:var(--gray-400);
+    text-transform:uppercase; letter-spacing:.5px;
+    margin:0 0 12px;
+  }
+  .section-divider::before, .section-divider::after {
+    content:''; flex:1; height:1px; background:var(--gray-200);
+  }
+
+  @media (max-width:900px) {
+    .sidebar-area { display:none; }
+    .frow.c3,.frow.c4 { grid-template-columns:1fr 1fr; }
+  }
+  @media (max-width:600px) {
+    .frow { grid-template-columns:1fr !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <span class="navbar-brand">⚙ ERPNext</span>
+  <span class="navbar-divider">›</span>
+  <span class="navbar-module">Equipment Rental</span>
+  <div class="navbar-right">
+    <button class="nav-icon-btn" title="Search">🔍</button>
+    <button class="nav-icon-btn" title="Notifications">🔔</button>
+    <button class="nav-icon-btn" title="Settings">⚙</button>
+    <div class="nav-avatar" title="Administrator">AK</div>
+  </div>
+</nav>
+
+<!-- ═══ BREADCRUMB ═══ -->
+<div class="breadcrumb">
+  <a href="#">Home</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="#">Equipment Rental</a>
+  <span class="breadcrumb-sep">›</span>
+  <a href="#">Equipment Availability &amp; Allocation</a>
+  <span class="breadcrumb-sep">›</span>
+  <strong style="color:var(--gray-700);">EAA-2025-0094</strong>
+</div>
+
+<!-- ═══ PAGE ═══ -->
+<div class="page-wrapper">
+<div class="page-layout">
+
+  <!-- ════════════════════════════
+       MAIN FORM COLUMN
+  ════════════════════════════ -->
+  <div class="form-area">
+  <div class="form-card">
+
+    <!-- Toolbar -->
+    <div class="form-toolbar">
+      <button class="btn btn-primary">💾 Save</button>
+      <button class="btn btn-success">✔ Submit</button>
+      <button class="btn btn-teal">🖨 Print</button>
+      <button class="btn btn-default">⎘ Duplicate</button>
+      <button class="btn btn-warning">⋯ More ▾</button>
+      <div class="toolbar-spacer"></div>
+      <span class="status-badge badge-allocated">● Allocated</span>
+    </div>
+
+    <!-- Doc Title Row -->
+    <div class="doc-title-row">
+      <div class="doc-icon">📋</div>
+      <div class="doc-title-text">
+        <div class="title">Equipment Availability &amp; Allocation</div>
+        <div class="subtitle">Equipment Scheduling, Conflict Check &amp; Assignment Control</div>
+      </div>
+      <div class="doc-id-block">
+        <div class="id">EAA-2025-0094</div>
+        <div class="dt">Allocation Date: 25 Jan 2025</div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 1 — Header / Identification
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">🪪 Header / Identification</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c4">
+          <div class="ff">
+            <label class="ff-label">Allocation ID <span class="req">*</span></label>
+            <input class="fi gray-ro" type="text" value="EAA-2025-0094" readonly>
+          </div>
+          <div class="ff">
+            <label class="ff-label">Allocation Date <span class="req">*</span></label>
+            <input class="fi" type="date" value="2025-01-25">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Allocation Status</label>
+            <select class="fi">
+              <option>Draft</option>
+              <option selected>Allocated</option>
+              <option>Released</option>
+              <option>Cancelled</option>
+            </select>
+          </div>
+          <div class="ff"><!-- spacer --></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 2 — Equipment Details
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">🚜 Equipment Details</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c3">
+          <div class="ff">
+            <label class="ff-label">Equipment <span class="req">*</span></label>
+            <input class="fi link" type="text" value="Caterpillar 320 Excavator" placeholder="Search Equipment...">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Asset Category</label>
+            <input class="fi gray-ro" type="text" value="Excavator" readonly>
+          </div>
+          <div class="ff">
+            <label class="ff-label">Registration Number</label>
+            <input class="fi gray-ro" type="text" value="MH12 CD 5678" readonly>
+          </div>
+        </div>
+        <div class="frow c3">
+          <div class="ff">
+            <label class="ff-label">Equipment Status</label>
+            <div class="status-pill-wrap">
+              <span class="eq-status-pill pill-allocated">● Allocated</span>
+            </div>
+          </div>
+          <div class="ff"><!-- spacer --></div>
+          <div class="ff"><!-- spacer --></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 3 — Contract & Customer Reference
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">📄 Contract &amp; Customer Reference</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c3">
+          <div class="ff">
+            <label class="ff-label">Rental Contract <span class="req">*</span></label>
+            <input class="fi link" type="text" value="ERC-2025-0042" placeholder="Search Contract...">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Customer</label>
+            <input class="fi gray-ro" type="text" value="M/s Larsen &amp; Toubro Ltd" readonly>
+          </div>
+          <div class="ff">
+            <label class="ff-label">Project / Site</label>
+            <input class="fi gray-ro" type="text" value="NH-48 Highway Expansion, Pune" readonly>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 4 — Allocation Period
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">📅 Allocation Period</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c3">
+          <div class="ff">
+            <label class="ff-label">Allocation Start Date <span class="req">*</span></label>
+            <input class="fi" type="date" value="2025-01-25">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Allocation End Date <span class="req">*</span></label>
+            <input class="fi" type="date" value="2025-07-24">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Expected Return Date</label>
+            <input class="fi" type="date" value="2025-07-24">
+          </div>
+        </div>
+
+        <!-- Availability Calendar Widget -->
+        <div class="ff" style="margin-top:4px;">
+          <label class="ff-label">Availability Calendar — February 2025</label>
+          <div class="cal-widget">
+            <div class="cal-header">
+              <span>📅 &nbsp;CAT 320 — MH12 CD 5678</span>
+              <div class="cal-nav">
+                <button class="cal-nav-btn">‹</button>
+                <span style="font-weight:600;">February 2025</span>
+                <button class="cal-nav-btn">›</button>
+              </div>
+            </div>
+            <div class="cal-grid">
+              <div class="cal-days-head">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span>
+                <span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div class="cal-days">
+                <!-- Week 0 padding -->
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <div class="cal-day empty"></div>
+                <!-- Feb 1 = Sat -->
+                <div class="cal-day allocated-range" title="Allocated">1</div>
+                <!-- Week 2 -->
+                <div class="cal-day allocated-range">2</div>
+                <div class="cal-day allocated-range">3</div>
+                <div class="cal-day allocated-range">4</div>
+                <div class="cal-day allocated-range">5</div>
+                <div class="cal-day allocated-range">6</div>
+                <div class="cal-day allocated-range">7</div>
+                <div class="cal-day allocated-range">8</div>
+                <!-- Week 3 -->
+                <div class="cal-day allocated-range">9</div>
+                <div class="cal-day today" title="Today">10</div>
+                <div class="cal-day allocated-range">11</div>
+                <div class="cal-day maint" title="Maintenance window">12</div>
+                <div class="cal-day maint" title="Maintenance window">13</div>
+                <div class="cal-day allocated-range">14</div>
+                <div class="cal-day allocated-range">15</div>
+                <!-- Week 4 -->
+                <div class="cal-day allocated-range">16</div>
+                <div class="cal-day allocated-range">17</div>
+                <div class="cal-day allocated-range">18</div>
+                <div class="cal-day allocated-range">19</div>
+                <div class="cal-day allocated-range">20</div>
+                <div class="cal-day allocated-range">21</div>
+                <div class="cal-day allocated-range">22</div>
+                <!-- Week 5 -->
+                <div class="cal-day allocated-range">23</div>
+                <div class="cal-day allocated-range">24</div>
+                <div class="cal-day allocated-range">25</div>
+                <div class="cal-day allocated-range">26</div>
+                <div class="cal-day allocated-range">27</div>
+                <div class="cal-day allocated-range">28</div>
+                <div class="cal-day other">1</div>
+              </div>
+            </div>
+            <div class="cal-legend">
+              <div class="cal-leg-item">
+                <div class="cal-leg-dot" style="background:#bfdbfe;border-color:#93c5fd;"></div>Allocated (This)
+              </div>
+              <div class="cal-leg-item">
+                <div class="cal-leg-dot" style="background:#d4edda;border-color:#b2dfca;"></div>Available
+              </div>
+              <div class="cal-leg-item">
+                <div class="cal-leg-dot" style="background:#fff3cd;border-color:#fde68a;"></div>Maintenance Window
+              </div>
+              <div class="cal-leg-item">
+                <div class="cal-leg-dot" style="background:var(--blue);border-color:var(--blue);"></div>Today
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 5 — Availability & Control
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">✅ Availability &amp; Control</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c3">
+          <div class="ff">
+            <label class="ff-label">Availability Calendar Reference</label>
+            <input class="fi link" type="text" value="CAL-2025-FEB" placeholder="Search Calendar...">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Conflict Check Status</label>
+            <input class="fi green-ro" type="text" value="✔ No Conflict" readonly>
+          </div>
+          <div class="ff"><!-- spacer --></div>
+        </div>
+
+        <!-- Conflict Check Result -->
+        <div class="ff" style="margin-top:2px;">
+          <label class="ff-label">Conflict Check Result</label>
+          <div class="conflict-box">
+            <div class="conflict-head">✔ &nbsp;No Scheduling Conflict Detected</div>
+            <div class="conflict-body">
+              <div class="conflict-row">
+                <span class="conflict-key">Check Performed On</span>
+                <span class="conflict-val">25 Jan 2025, 09:14 AM</span>
+              </div>
+              <div class="conflict-row">
+                <span class="conflict-key">Period Checked</span>
+                <span class="conflict-val">25 Jan 2025 – 24 Jul 2025 (181 days)</span>
+              </div>
+              <div class="conflict-row">
+                <span class="conflict-key">Overlapping Allocations</span>
+                <span class="conflict-val ok">None ✔</span>
+              </div>
+              <div class="conflict-row">
+                <span class="conflict-key">Maintenance Windows</span>
+                <span class="conflict-val warn">12–13 Feb 2025 (Scheduled Service)</span>
+              </div>
+              <div class="conflict-row">
+                <span class="conflict-key">Result</span>
+                <span class="conflict-val ok">Safe to Allocate ✔</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="frow c1" style="margin-top:4px;">
+          <div class="check-row">
+            <input type="checkbox" id="dbl_booking">
+            <label for="dbl_booking">Double Booking Allowed — Allow this equipment to be booked by multiple parties simultaneously</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 6 — Operational Assignment
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">👷 Operational Assignment</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c2">
+          <div class="ff">
+            <label class="ff-label">Assigned Operator</label>
+            <input class="fi link" type="text" value="Rajesh Kumar (EMP-0045)" placeholder="Search Employee...">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Site Location</label>
+            <input class="fi" type="text" value="NH-48, Km 142, Near Lonavala, Maharashtra">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 7 — System / Automation
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">⚙ System / Automation</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c2">
+          <div class="ff">
+            <label class="ff-label">Asset Status Before Allocation</label>
+            <input class="fi blue-ro" type="text" value="Available" readonly>
+          </div>
+          <div class="ff">
+            <label class="ff-label">Asset Status After Allocation</label>
+            <input class="fi green-ro" type="text" value="Allocated" readonly>
+          </div>
+        </div>
+        <div class="ff" style="margin-top:2px;">
+          <label class="ff-label">Auto Status Update Flow</label>
+          <div class="status-flow">
+            <div class="sf-box before">Available</div>
+            <span class="sf-arrow">→</span>
+            <span style="font-size:11px;color:var(--gray-500);">On Submit</span>
+            <span class="sf-arrow">→</span>
+            <div class="sf-box after">Allocated</div>
+            <span class="sf-note">Asset status auto-updates on Submit &amp; Cancel</span>
+          </div>
+        </div>
+        <div class="frow c1" style="margin-top:8px;">
+          <div class="check-row">
+            <input type="checkbox" id="auto_update" checked>
+            <label for="auto_update">Auto Status Update Flag — Automatically update Asset Master status on Submit / Cancel</label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════
+         SECTION 8 — Remarks & Audit
+    ══════════════════════════ -->
+    <div class="form-section">
+      <div class="section-head" onclick="toggle(this)">
+        <span class="s-label">🔒 Remarks &amp; Audit</span>
+        <span class="s-toggle open">▾</span>
+      </div>
+      <div class="section-body">
+        <div class="frow c1">
+          <div class="ff">
+            <label class="ff-label">Remarks</label>
+            <textarea class="fi" rows="3" style="resize:vertical;">Equipment allocated to L&T NH-48 project for pile foundation phase. Maintenance window 12–13 Feb noted and site informed. Operator Rajesh Kumar assigned. No conflicts found during system check.</textarea>
+          </div>
+        </div>
+        <div class="frow c4">
+          <div class="ff">
+            <label class="ff-label">Created By</label>
+            <input class="fi gray-ro" type="text" value="Ajay Kumar" readonly>
+          </div>
+          <div class="ff">
+            <label class="ff-label">Approved By</label>
+            <input class="fi link" type="text" value="Amit Shah (GM - Operations)" placeholder="Search User...">
+          </div>
+          <div class="ff">
+            <label class="ff-label">Approval Date</label>
+            <input class="fi" type="date" value="2025-01-25">
+          </div>
+          <div class="ff"><!-- spacer --></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary Strip -->
+    <div class="summary-strip">
+      <div class="ss-item">
+        <div class="ss-label">Equipment</div>
+        <div class="ss-value blue" style="font-size:12px;">CAT 320 Excavator</div>
+      </div>
+      <div class="ss-item">
+        <div class="ss-label">Period Start</div>
+        <div class="ss-value">25 Jan 2025</div>
+      </div>
+      <div class="ss-item">
+        <div class="ss-label">Period End</div>
+        <div class="ss-value">24 Jul 2025</div>
+      </div>
+      <div class="ss-item">
+        <div class="ss-label">Duration</div>
+        <div class="ss-value blue">181 Days</div>
+      </div>
+      <div class="ss-item">
+        <div class="ss-label">Conflict</div>
+        <div class="ss-value green">None ✔</div>
+      </div>
+      <div class="ss-item">
+        <div class="ss-label">Status</div>
+        <div class="ss-value green">Allocated</div>
+      </div>
+    </div>
+
+  </div><!-- /form-card -->
+  </div><!-- /form-area -->
+
+  <!-- ════════════════════════════
+       SIDEBAR
+  ════════════════════════════ -->
+  <div class="sidebar-area">
+
+    <div class="sb-card">
+      <div class="sb-card-head">Document Info</div>
+      <div class="sb-card-body">
+        <div class="sb-row"><span class="sb-key">Allocation ID</span><span class="sb-val blue">EAA-2025-0094</span></div>
+        <div class="sb-row"><span class="sb-key">Status</span><span class="sb-val green">Allocated ✔</span></div>
+        <div class="sb-row"><span class="sb-key">Alloc. Date</span><span class="sb-val">25 Jan 2025</span></div>
+        <div class="sb-row"><span class="sb-key">Contract</span><span class="sb-val blue">ERC-2025-0042</span></div>
+        <div class="sb-row"><span class="sb-key">Customer</span><span class="sb-val">L&amp;T Ltd</span></div>
+        <div class="sb-row"><span class="sb-key">Operator</span><span class="sb-val">Rajesh Kumar</span></div>
+        <div class="sb-row"><span class="sb-key">Approved By</span><span class="sb-val">Amit Shah</span></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-card-head">Equipment Health</div>
+      <div class="sb-card-body">
+        <div class="util-row">
+          <div class="util-header">
+            <span class="util-key">Utilization</span>
+            <span class="util-val" style="color:var(--orange);">87%</span>
+          </div>
+          <div class="util-track"><div class="util-fill" style="width:87%;background:var(--orange);"></div></div>
+        </div>
+        <div class="util-row">
+          <div class="util-header">
+            <span class="util-key">Availability</span>
+            <span class="util-val" style="color:var(--green);">100%</span>
+          </div>
+          <div class="util-track"><div class="util-fill" style="width:100%;background:var(--green);"></div></div>
+        </div>
+        <div class="util-row">
+          <div class="util-header">
+            <span class="util-key">Days to Svc</span>
+            <span class="util-val" style="color:var(--blue);">26 Days</span>
+          </div>
+          <div class="util-track"><div class="util-fill" style="width:46%;background:var(--blue);"></div></div>
+        </div>
+        <div style="padding-top:8px;border-top:1px solid var(--gray-100);margin-top:2px;">
+          <div class="sb-row"><span class="sb-key">Current HMR</span><span class="sb-val blue">4,350 Hrs</span></div>
+          <div class="sb-row"><span class="sb-key">Last Service</span><span class="sb-val">15 Jan 2025</span></div>
+          <div class="sb-row"><span class="sb-key">Next Service</span><span class="sb-val orange">12 Feb 2025</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-card-head">Quick Info</div>
+      <div class="sb-card-body">
+        <div class="sb-row"><span class="sb-key">Alloc. Start</span><span class="sb-val">25 Jan 2025</span></div>
+        <div class="sb-row"><span class="sb-key">Alloc. End</span><span class="sb-val">24 Jul 2025</span></div>
+        <div class="sb-row"><span class="sb-key">Duration</span><span class="sb-val blue">181 Days</span></div>
+        <div class="sb-row"><span class="sb-key">Conflict Check</span><span class="sb-val green">No Conflict</span></div>
+        <div class="sb-row"><span class="sb-key">Maint. Window</span><span class="sb-val orange">12–13 Feb</span></div>
+        <div class="sb-row"><span class="sb-key">Auto Update</span><span class="sb-val green">Enabled ✔</span></div>
+      </div>
+    </div>
+
+    <div class="sb-card">
+      <div class="sb-card-head">Activity</div>
+      <div class="sb-card-body">
+        <div class="tl-item">
+          <div class="tl-dot dot-blue"></div>
+          <div>
+            <div class="tl-text">Allocation created by Ajay Kumar</div>
+            <div class="tl-time">25 Jan 2025, 9:00 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dot-green"></div>
+          <div>
+            <div class="tl-text">Conflict check passed — No overlap</div>
+            <div class="tl-time">25 Jan 2025, 9:14 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dot-orange"></div>
+          <div>
+            <div class="tl-text">Maintenance window flagged: 12–13 Feb</div>
+            <div class="tl-time">25 Jan 2025, 9:15 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dot-green"></div>
+          <div>
+            <div class="tl-text">Approved by Amit Shah — Submitted</div>
+            <div class="tl-time">25 Jan 2025, 10:30 AM</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot dot-blue"></div>
+          <div>
+            <div class="tl-text">Asset status changed: Available → Allocated</div>
+            <div class="tl-time">25 Jan 2025, 10:31 AM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /sidebar-area -->
+
+</div><!-- /page-layout -->
+</div><!-- /page-wrapper -->
+
+<script>
+  function toggle(head) {
+    const icon = head.querySelector('.s-toggle');
+    const body = head.nextElementSibling;
+    if (!body) return;
+    const hidden = body.style.display === 'none';
+    body.style.display = hidden ? '' : 'none';
+    icon.classList.toggle('open', hidden);
+  }
+</script>
+</body>
+</html>

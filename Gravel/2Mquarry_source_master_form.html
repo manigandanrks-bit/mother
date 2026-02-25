@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quarry / Source Master</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f0f4f7;
+            color: #1f272e;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .layout-main {
+            margin-left: 0;
+            transition: margin-left 0.3s;
+        }
+
+        .container {
+            padding: 0;
+        }
+
+        /* Page Head */
+        .page-head {
+            background: white;
+            border-bottom: 1px solid #d1d8dd;
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .page-head-content {
+            padding: 11px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .page-title-area {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .page-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .title-text {
+            font-size: 18px;
+            font-weight: 500;
+            color: #1f272e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .indicator-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .indicator-pill::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .indicator-pill.green {
+            background-color: #E6F7ED;
+            color: #0A6F34;
+        }
+
+        .indicator-pill.green::before {
+            background-color: #0A6F34;
+        }
+
+        .page-head-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 12px;
+            border: 1px solid #d1d8dd;
+            background: white;
+            color: #1f272e;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background-color: #f7f9fb;
+            border-color: #b8c2cc;
+        }
+
+        .btn-primary {
+            background: linear-gradient(180deg, #2490EF 0%, #1A7BC6 100%);
+            color: white;
+            border-color: #2490EF;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(180deg, #1A7BC6 0%, #15629E 100%);
+            border-color: #1A7BC6;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #4C5A67;
+        }
+
+        /* Form Layout */
+        .page-content {
+            padding: 15px;
+        }
+
+        .form-layout {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+            border: 1px solid #d1d8dd;
+        }
+
+        .form-section {
+            border-bottom: 1px solid #ebeff2;
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-head {
+            padding: 12px 15px;
+            background: #fafbfc;
+            border-bottom: 1px solid #ebeff2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .section-head:hover {
+            background: #f5f7fa;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #1f272e;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .collapse-icon {
+            color: #8d99a6;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+
+        .section-head.collapsed .collapse-icon {
+            transform: rotate(-90deg);
+        }
+
+        .section-body {
+            padding: 20px 15px;
+        }
+
+        .section-body.hidden {
+            display: none;
+        }
+
+        /* Form Grid */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 15px 12px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            grid-column: span 12;
+        }
+
+        .form-group.col-3 {
+            grid-column: span 3;
+        }
+
+        .form-group.col-4 {
+            grid-column: span 4;
+        }
+
+        .form-group.col-6 {
+            grid-column: span 6;
+        }
+
+        .form-group.col-8 {
+            grid-column: span 8;
+        }
+
+        .form-group.col-12 {
+            grid-column: span 12;
+        }
+
+        /* Form Controls */
+        .control-label {
+            font-size: 12px;
+            color: #6c7680;
+            margin-bottom: 6px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .reqd {
+            color: #ff5858;
+            font-weight: 700;
+        }
+
+        .control-input {
+            position: relative;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #d1d8dd;
+            border-radius: 6px;
+            font-size: 13px;
+            color: #1f272e;
+            background: white;
+            font-family: inherit;
+            transition: all 0.15s ease;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #2490ef;
+            box-shadow: 0 0 0 3px rgba(36, 144, 239, 0.1);
+        }
+
+        input:disabled,
+        select:disabled,
+        textarea:disabled {
+            background-color: #f5f7fa;
+            color: #8d99a6;
+            cursor: not-allowed;
+            border-color: #e8ecef;
+        }
+
+        textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .help-box {
+            margin-top: 15px;
+            padding: 10px 12px;
+            background: #FFF4E6;
+            border-left: 3px solid #F79009;
+            border-radius: 0 4px 4px 0;
+            font-size: 12px;
+            color: #6c7680;
+            line-height: 1.5;
+        }
+
+        .help-text {
+            font-size: 11px;
+            color: #8d99a6;
+            margin-top: 4px;
+        }
+
+        /* Currency Input */
+        .currency-input {
+            position: relative;
+        }
+
+        .currency-input input {
+            padding-left: 28px;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c7680;
+            font-weight: 500;
+            pointer-events: none;
+        }
+
+        /* Checkbox Group */
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #2490ef;
+        }
+
+        .checkbox-label {
+            font-size: 13px;
+            color: #1f272e;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            padding: 15px;
+            background: #fafbfc;
+            border-top: 1px solid #ebeff2;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .form-attachments {
+            color: #6c7680;
+            font-size: 12px;
+        }
+
+        .form-assignments {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Menu Button Group */
+        .menu-btn-group {
+            display: flex;
+            gap: 0;
+        }
+
+        .menu-btn-group .btn {
+            border-radius: 0;
+            border-right: none;
+        }
+
+        .menu-btn-group .btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .menu-btn-group .btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-right: 1px solid #d1d8dd;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-group.col-3,
+            .form-group.col-4,
+            .form-group.col-6,
+            .form-group.col-8 {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .page-head-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .page-head-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout-main">
+        <div class="container">
+            <!-- Page Head -->
+            <div class="page-head">
+                <div class="page-head-content">
+                    <div class="page-title-area">
+                        <div class="page-title">
+                            <span class="title-text">
+                                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="opacity: 0.6;">
+                                    <path d="M10 2L2 6L10 10L18 6L10 2ZM18 8.5L10 12.5L2 8.5V11.5L10 15.5L18 11.5V8.5Z" fill="currentColor"/>
+                                </svg>
+                                Hosur Road Quarry
+                            </span>
+                        </div>
+                        <span class="indicator-pill green">Active</span>
+                    </div>
+                    <div class="page-head-actions">
+                        <div class="menu-btn-group">
+                            <button class="btn btn-secondary">
+                                <span>Menu</span>
+                            </button>
+                            <button class="btn btn-secondary" style="padding: 7px 10px;">
+                                <span>▼</span>
+                            </button>
+                        </div>
+                        <button class="btn btn-primary">
+                            <span>Save</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <div class="form-layout">
+                    
+                    <!-- Section: Quarry Information -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Quarry Information</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Quarry / Supplier Name <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <input type="text" placeholder="Enter quarry or supplier name" value="Hosur Road Quarry">
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Location <span class="reqd">*</span></label>
+                                    <div class="control-input">
+                                        <textarea placeholder="Enter complete address with landmarks">Hosur Main Road, Near Electronic City Toll Plaza
+Attibele, Bangalore Rural - 562107
+Karnataka, India</textarea>
+                                    </div>
+                                    <div class="help-text">
+                                        Complete address including district, state, and PIN code
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Material Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Material Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-12">
+                                    <label class="control-label">Material Type <span class="reqd">*</span></label>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matSand" checked>
+                                            <label class="checkbox-label" for="matSand">M-Sand</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matGravel" checked>
+                                            <label class="checkbox-label" for="matGravel">Gravel</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matJelly">
+                                            <label class="checkbox-label" for="matJelly">Jelly</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matSoil">
+                                            <label class="checkbox-label" for="matSoil">Soil</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matDebris">
+                                            <label class="checkbox-label" for="matDebris">Debris</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="matAggregate">
+                                            <label class="checkbox-label" for="matAggregate">Aggregate</label>
+                                        </div>
+                                    </div>
+                                    <div class="help-text">
+                                        Select all material types available at this quarry/source
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Material Availability:</strong> Select all types of materials that this quarry can supply. This helps in automatic sourcing and vendor selection based on material requirements.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Royalty / Permit Details -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Royalty / Permit Details</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Permit Number</label>
+                                    <div class="control-input">
+                                        <input type="text" placeholder="e.g., PER/2025/12345" value="PER/2025/12345">
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Permit Validity</label>
+                                    <div class="control-input">
+                                        <input type="date" value="2027-03-31">
+                                    </div>
+                                    <div class="help-text">
+                                        Permit expiry date
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Royalty Rate</label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" step="0.01" placeholder="0.00" value="50.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Per ton or per unit royalty charge
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Issuing Authority</label>
+                                    <div class="control-input">
+                                        <input type="text" placeholder="e.g., Mining Department, Karnataka" value="Mining Department, Karnataka">
+                                    </div>
+                                </div>
+                                <div class="form-group col-12">
+                                    <label class="control-label">Permit Remarks</label>
+                                    <div class="control-input">
+                                        <textarea placeholder="Enter any special conditions, restrictions, or notes about the permit">Valid for M-Sand and Gravel extraction. Maximum extraction limit: 10,000 tons per month.</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Legal Compliance:</strong> Maintain up-to-date permit details to ensure all material sourcing is legally compliant. System can alert before permit expiry.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Pricing -->
+                    <div class="form-section">
+                        <div class="section-head" onclick="toggleSection(this)">
+                            <span class="section-title">Pricing</span>
+                            <span class="collapse-icon">▼</span>
+                        </div>
+                        <div class="section-body">
+                            <div class="form-grid">
+                                <div class="form-group col-6">
+                                    <label class="control-label">Purchase Rate (per Ton) <span class="reqd">*</span></label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" step="0.01" placeholder="0.00" value="350.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Base material cost per ton
+                                    </div>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label class="control-label">Loading Charges (per Ton) <span class="reqd">*</span></label>
+                                    <div class="control-input currency-input">
+                                        <span class="currency-symbol">₹</span>
+                                        <input type="number" step="0.01" placeholder="0.00" value="50.00">
+                                    </div>
+                                    <div class="help-text">
+                                        Loading and handling charges
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="help-box">
+                                <strong>Total Cost Breakdown:</strong><br>
+                                • Purchase Rate: ₹350.00 per ton (material cost)<br>
+                                • Loading Charges: ₹50.00 per ton (loading/handling)<br>
+                                • <strong>Total Cost: ₹400.00 per ton</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Form Footer -->
+                    <div class="form-footer">
+                        <div class="form-attachments">
+                            <span style="color: #8d99a6;">📎 0 Attachments</span>
+                        </div>
+                        <div class="form-assignments">
+                            <span style="color: #8d99a6; font-size: 12px;">Modified: Just now</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Toggle section collapse
+        function toggleSection(element) {
+            const sectionBody = element.nextElementSibling;
+            
+            if (sectionBody.classList.contains('hidden')) {
+                sectionBody.classList.remove('hidden');
+                element.classList.remove('collapsed');
+            } else {
+                sectionBody.classList.add('hidden');
+                element.classList.add('collapsed');
+            }
+        }
+    </script>
+</body>
+</html>

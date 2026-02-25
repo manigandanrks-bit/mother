@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Operator Attendance - Frappe ERPNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   EXACT FRAPPE / ERPNEXT DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  --text:         #171717;
+  --text-muted:   #8d99a6;
+  --text-light:   #c7d0d8;
+  --heading:      #2d3748;
+
+  --bg:           #f4f5f7;
+  --card-bg:      #ffffff;
+
+  --border:       #d1d8dd;
+  --border-light: #ebeff3;
+
+  --primary:       #2490ef;
+  --primary-hover: #1b7ad4;
+  --primary-light: #e8f4fd;
+
+  --success: #28a745;
+  --warning: #f39c12;
+  --danger:  #e24c4b;
+  --info:    #17a2b8;
+  --purple:  #6c5fc7;
+
+  --gray-100: #f4f5f7;
+  --gray-200: #ebeff3;
+  --gray-300: #d1d8dd;
+  --gray-400: #c7d0d8;
+  --gray-500: #8d99a6;
+  --gray-600: #6c757d;
+  --gray-700: #4a5568;
+
+  --input-h:  28px;
+  --btn-h:    28px;
+  --radius:   4px;
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --shadow:    0 1px 4px rgba(0,0,0,.08);
+
+  --sidebar-w: 220px;
+  --nav-h:     48px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); font-size: 13px; color: var(--text); background: var(--bg); min-height: 100vh; line-height: 1.5; }
+
+/* ═══════════════════════════════════════════
+   NAVBAR
+═══════════════════════════════════════════ */
+.frappe-nav {
+  height: var(--nav-h);
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  box-shadow: var(--shadow-sm);
+  gap: 8px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 7px;
+  padding-right: 12px; border-right: 1px solid var(--border-light);
+  margin-right: 2px; text-decoration: none;
+}
+.nav-logo-box {
+  width: 24px; height: 24px; border-radius: 4px;
+  background: var(--primary); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+.nav-logo-text { font-size: 14px; font-weight: 600; color: var(--primary); letter-spacing: -.2px; }
+
+.nav-search {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--gray-100); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 3px 8px;
+  min-width: 210px; margin: 0 8px;
+}
+.nav-search input { border: none; background: transparent; outline: none; font-size: 12px; color: var(--text); width: 100%; font-family: var(--font); }
+.nav-search input::placeholder { color: var(--gray-500); }
+.nav-search-icon { color: var(--gray-500); font-size: 12px; }
+.nav-search-kbd  { font-size: 10px; color: var(--gray-400); white-space: nowrap; background: var(--gray-200); border-radius: 3px; padding: 1px 4px; }
+
+.nav-spacer { flex: 1; }
+.nav-actions { display: flex; align-items: center; gap: 3px; }
+.nav-btn { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--gray-600); font-size: 14px; transition: background .15s; }
+.nav-btn:hover { background: var(--gray-100); }
+.nav-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+/* ═══════════════════════════════════════════
+   TWO COLUMN LAYOUT
+═══════════════════════════════════════════ */
+.frappe-layout { display: flex; height: calc(100vh - var(--nav-h)); }
+
+/* Left sidebar */
+.left-sidebar {
+  width: var(--sidebar-w); background: #fff; border-right: 1px solid var(--border);
+  overflow-y: auto; flex-shrink: 0; padding: 8px 0;
+}
+.ls-title { padding: 6px 16px 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--gray-500); }
+.ls-link {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 16px; font-size: 12px; color: var(--gray-700);
+  cursor: pointer; text-decoration: none; transition: background .12s; white-space: nowrap;
+}
+.ls-link:hover { background: var(--gray-100); }
+.ls-link.active { background: var(--primary-light); color: var(--primary); font-weight: 500; border-right: 2px solid var(--primary); }
+.ls-link .lsi { font-size: 13px; width: 16px; text-align: center; opacity: .75; }
+.ls-div { height: 1px; background: var(--border-light); margin: 6px 0; }
+
+/* Main */
+.main-col { flex: 1; overflow-y: auto; background: var(--bg); }
+
+/* ═══════════════════════════════════════════
+   PAGE HEAD
+═══════════════════════════════════════════ */
+.page-head { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.page-head-inner { padding: 0 24px; }
+
+.frappe-bc { display: flex; align-items: center; gap: 5px; padding: 8px 0 0; font-size: 12px; }
+.frappe-bc a { color: var(--primary); text-decoration: none; font-weight: 500; }
+.frappe-bc a:hover { text-decoration: underline; }
+.bc-sep { color: var(--gray-400); font-size: 10px; }
+.bc-cur { color: var(--gray-600); }
+
+.page-title-row { display: flex; align-items: center; gap: 10px; padding: 5px 0 0; }
+.page-title { font-size: 16px; font-weight: 600; color: var(--heading); }
+
+/* Status indicator — Frappe style */
+.doc-indicator {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 600; padding: 2px 8px;
+  border-radius: 3px; border: 1px solid;
+}
+.di-submitted { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+.di-draft     { background: var(--gray-100); color: var(--gray-600); border-color: var(--border); }
+.di-cancelled { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+
+/* Dot indicator */
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot-green  { background: var(--success); }
+.dot-blue   { background: var(--primary); }
+.dot-orange { background: var(--warning); }
+.dot-red    { background: var(--danger); }
+.dot-gray   { background: var(--gray-400); }
+.dot-purple { background: var(--purple); }
+
+/* Toolbar */
+.form-toolbar { display: flex; align-items: center; gap: 5px; padding: 7px 0; flex-wrap: wrap; }
+.tbar-left  { display: flex; align-items: center; gap: 4px; }
+.tbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+
+/* Frappe-exact buttons */
+.fbtn {
+  display: inline-flex; align-items: center; gap: 4px;
+  height: var(--btn-h); padding: 0 10px;
+  border-radius: var(--radius); font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1px solid var(--border);
+  font-family: var(--font); transition: all .1s; white-space: nowrap;
+  background: #fff; color: var(--gray-700);
+}
+.fbtn:hover { background: var(--gray-100); }
+.fbtn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.fbtn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.fbtn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.fbtn-success:hover { background: #218838; }
+.fbtn-icon { min-width: 28px; padding: 0; justify-content: center; font-size: 13px; }
+
+/* ═══════════════════════════════════════════
+   FORM LAYOUT
+═══════════════════════════════════════════ */
+.form-wrap {
+  padding: 16px 24px;
+  display: grid;
+  grid-template-columns: 1fr 272px;
+  gap: 16px;
+  align-items: start;
+}
+
+/* Form card */
+.form-card {
+  background: var(--card-bg); border: 1px solid var(--border);
+  border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm);
+}
+
+/* Section */
+.frm-section { border-bottom: 1px solid var(--border-light); }
+.frm-section:last-child { border-bottom: none; }
+
+.sec-head {
+  display: flex; align-items: center; gap: 6px;
+  padding: 9px 16px 8px;
+  cursor: pointer; user-select: none; transition: background .12s;
+  border-bottom: 1px solid var(--border-light);
+}
+.sec-head:hover { background: var(--gray-100); }
+.sec-title { font-size: 11px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: .6px; flex: 1; }
+.sec-arrow { color: var(--gray-400); font-size: 10px; transition: transform .2s; display: inline-block; }
+.sec-arrow.open { transform: rotate(180deg); }
+
+.sec-body { padding: 10px 16px 2px; }
+
+/* ═══════════════════════════════════════════
+   FIELD GRID — Frappe exact
+═══════════════════════════════════════════ */
+.frow { display: flex; gap: 0; flex-wrap: nowrap; }
+.frow + .frow { margin-top: 0; }
+
+.fcol       { flex: 1; padding-right: 10px; min-width: 0; }
+.fcol:last-child { padding-right: 0; }
+.fcol.full  { flex: 0 0 100%; max-width: 100%; padding-right: 0; }
+.fcol.half  { flex: 0 0 50%; max-width: 50%; }
+.fcol.third { flex: 0 0 33.33%; max-width: 33.33%; }
+.fcol.qtr   { flex: 0 0 25%; max-width: 25%; }
+.fcol.two-third { flex: 0 0 66.66%; max-width: 66.66%; }
+
+/* Field */
+.fld { display: flex; flex-direction: column; gap: 2px; margin-bottom: 9px; }
+.fld-lbl {
+  font-size: 11px; font-weight: 400; color: var(--gray-500); margin-bottom: 1px;
+  display: flex; align-items: center; gap: 2px;
+}
+.fld-lbl .rq { color: var(--danger); font-size: 10px; }
+
+/* Input — Frappe exact */
+.finput {
+  font-family: var(--font); font-size: 12px; color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 4px 8px; height: var(--input-h); background: #fff;
+  width: 100%; outline: none; transition: border-color .1s, box-shadow .1s;
+  appearance: none;
+}
+.finput:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(36,144,239,.12); }
+
+/* Read-only — Frappe shows as plain text with faint underline */
+.finput.ro { border-color: transparent; background: transparent; cursor: default; pointer-events: none; color: var(--text); border-bottom: 1px solid var(--border-light); border-radius: 0; padding: 4px 0; }
+
+/* Select */
+select.finput { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238d99a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; padding-right: 22px; cursor: pointer; }
+
+/* Textarea */
+textarea.finput { height: auto; resize: vertical; padding: 6px 8px; }
+
+/* Link field */
+.link-wrap { position: relative; }
+.link-wrap .finput { padding-right: 24px; }
+.link-icon { position: absolute; right: 0; top: 0; height: 100%; width: 22px; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 10px; cursor: pointer; }
+.link-icon:hover { color: var(--primary); }
+
+/* Horizontal rule inside section */
+.sec-hr { border: none; border-top: 1px solid var(--border-light); margin: 2px -16px 10px; }
+
+/* ═══════════════════════════════════════════
+   TIME PUNCH WIDGET
+═══════════════════════════════════════════ */
+.time-punch-card {
+  border: 1px solid var(--border); border-radius: 5px;
+  overflow: hidden; margin: 2px 0 10px; font-size: 12px;
+}
+.tpc-head {
+  background: var(--gray-100); border-bottom: 1px solid var(--border-light);
+  padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--gray-600);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.tpc-body {
+  display: flex; align-items: center; padding: 14px 20px; gap: 0;
+  background: #fff;
+}
+.tpc-node { flex: 1; text-align: center; }
+.tpc-box {
+  display: inline-flex; flex-direction: column; align-items: center;
+  padding: 8px 18px; border-radius: 5px; border: 1px solid;
+  min-width: 90px;
+}
+.tpc-box.in-box  { background: #d4edda; border-color: #c3e6cb; }
+.tpc-box.out-box { background: #f8d7da; border-color: #f5c6cb; }
+.tpc-box-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; opacity: .7; margin-bottom: 3px; }
+.tpc-box.in-box  .tpc-box-lbl { color: #155724; }
+.tpc-box.out-box .tpc-box-lbl { color: #721c24; }
+.tpc-time { font-size: 17px; font-weight: 700; }
+.tpc-box.in-box  .tpc-time { color: #155724; }
+.tpc-box.out-box .tpc-time  { color: #721c24; }
+
+.tpc-arrow-col { flex: 0 0 auto; padding: 0 16px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.tpc-line { height: 2px; width: 44px; background: linear-gradient(90deg, var(--success), var(--danger)); border-radius: 1px; }
+.tpc-arrowhead { color: var(--gray-400); font-size: 14px; }
+.tpc-dur-pill { background: var(--primary-light); color: var(--primary); border-radius: 10px; padding: 2px 10px; font-size: 11px; font-weight: 700; border: 1px solid #b8d8f5; white-space: nowrap; }
+
+.tpc-footer {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  border-top: 1px solid var(--border-light); background: var(--gray-100);
+}
+.tpc-stat { padding: 7px 10px; text-align: center; border-right: 1px solid var(--border-light); }
+.tpc-stat:last-child { border-right: none; }
+.tpc-stat-lbl { font-size: 10px; color: var(--gray-500); text-transform: uppercase; letter-spacing: .3px; font-weight: 600; margin-bottom: 2px; }
+.tpc-stat-val { font-size: 13px; font-weight: 700; }
+
+/* ═══════════════════════════════════════════
+   MINI CALENDAR — monthly strip
+═══════════════════════════════════════════ */
+.mini-cal { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+.mc-head {
+  background: var(--gray-100); border-bottom: 1px solid var(--border-light);
+  padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--gray-600);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.mc-nav { display: flex; gap: 4px; align-items: center; }
+.mc-nav-btn { background: none; border: 1px solid var(--border); border-radius: 3px; width: 20px; height: 20px; cursor: pointer; font-size: 11px; color: var(--gray-600); display: flex; align-items: center; justify-content: center; }
+.mc-nav-btn:hover { background: var(--gray-200); }
+.mc-grid { padding: 8px 10px; }
+.mc-dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 9px; font-weight: 600; color: var(--gray-500); text-transform: uppercase; margin-bottom: 4px; gap: 2px; }
+.mc-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.mc-day {
+  aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+  border-radius: 3px; font-size: 10px; font-weight: 500;
+  border: 1px solid transparent; cursor: default;
+}
+.mc-day.empty  { background: none; }
+.mc-day.present { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+.mc-day.absent  { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+.mc-day.today   { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 700; }
+.mc-day.holiday { background: #fff3cd; color: #856404; border-color: #fde68a; }
+.mc-day.future  { color: var(--gray-300); }
+.mc-day.other   { color: var(--gray-300); }
+
+.mc-legend { display: flex; gap: 10px; flex-wrap: wrap; padding: 6px 10px 8px; border-top: 1px solid var(--border-light); }
+.mc-leg { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--gray-600); }
+.mc-leg-dot { width: 10px; height: 10px; border-radius: 2px; border: 1px solid; }
+
+/* ═══════════════════════════════════════════
+   RIGHT SIDEBAR PANELS
+═══════════════════════════════════════════ */
+.right-sidebar { display: flex; flex-direction: column; gap: 12px; }
+
+.sb-panel { background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); font-size: 12px; }
+.sb-panel-head { padding: 7px 12px; font-size: 10px; font-weight: 600; color: var(--gray-600); border-bottom: 1px solid var(--border-light); background: var(--gray-100); text-transform: uppercase; letter-spacing: .5px; }
+.sb-panel-body { padding: 0; }
+
+/* Sidebar field rows */
+.sf { display: flex; align-items: flex-start; padding: 5px 12px; border-bottom: 1px solid var(--border-light); font-size: 12px; }
+.sf:last-child { border-bottom: none; }
+.sf-k { color: var(--gray-500); font-size: 11px; width: 108px; flex-shrink: 0; padding-top: 1px; }
+.sf-v { color: var(--text); flex: 1; font-weight: 400; }
+.sf-v.link    { color: var(--primary); cursor: pointer; }
+.sf-v.link:hover { text-decoration: underline; }
+.sf-v.green   { color: var(--success); font-weight: 500; }
+.sf-v.orange  { color: var(--warning); font-weight: 500; }
+.sf-v.red     { color: var(--danger); font-weight: 500; }
+.sf-v.muted   { color: var(--gray-500); }
+
+/* Connections (linked docs) */
+.ld {
+  display: flex; align-items: center; gap: 8px; padding: 6px 12px;
+  border-bottom: 1px solid var(--border-light); font-size: 12px;
+  cursor: pointer; transition: background .12s;
+}
+.ld:last-child { border-bottom: none; }
+.ld:hover { background: var(--gray-100); }
+.ld-icon { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.ld-name { color: var(--primary); font-weight: 500; }
+.ld-meta { color: var(--gray-500); font-size: 11px; margin-top: 1px; }
+.ld-arr  { margin-left: auto; color: var(--gray-400); font-size: 11px; }
+
+/* Timeline */
+.tl { display: flex; gap: 9px; padding: 7px 12px; border-bottom: 1px solid var(--border-light); align-items: flex-start; font-size: 12px; }
+.tl:last-child { border-bottom: none; }
+.tl-av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; flex-shrink: 0; margin-top: 1px; }
+.tl-txt { color: var(--text); line-height: 1.4; }
+.tl-time { color: var(--gray-500); font-size: 11px; margin-top: 2px; }
+
+/* Attendance summary meter */
+.att-meter { padding: 8px 12px; }
+.att-meter-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+.att-meter-row:last-child { margin-bottom: 0; }
+.att-m-lbl { font-size: 11px; color: var(--gray-500); width: 58px; flex-shrink: 0; }
+.att-m-bar { flex: 1; height: 7px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+.att-m-fill { height: 100%; border-radius: 4px; }
+.att-m-val { font-size: 11px; font-weight: 600; width: 30px; text-align: right; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .left-sidebar { display: none; }
+  .form-wrap { grid-template-columns: 1fr; }
+  .tpc-body { flex-wrap: wrap; gap: 10px; }
+  .tpc-footer { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════ NAVBAR ═══════════════════════════════ -->
+<nav class="frappe-nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-box">E</div>
+    <span class="nav-logo-text">ERPNext</span>
+  </a>
+
+  <div class="nav-search">
+    <span class="nav-search-icon">🔍</span>
+    <input type="text" placeholder="Search or type a command (Ctrl + G)">
+    <span class="nav-search-kbd">Ctrl G</span>
+  </div>
+
+  <div class="nav-spacer"></div>
+
+  <div class="nav-actions">
+    <button class="nav-btn" title="Help">❓</button>
+    <button class="nav-btn" title="Notifications">🔔</button>
+    <button class="nav-btn" title="Settings">⚙</button>
+    <div class="nav-avatar" title="Administrator">AK</div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════ LAYOUT ═══════════════════════════════ -->
+<div class="frappe-layout">
+
+  <!-- LEFT SIDEBAR -->
+  <nav class="left-sidebar">
+    <div class="ls-title">Equipment Rental</div>
+
+    <a class="ls-link" href="#"><span class="lsi">🏠</span> Home</a>
+    <a class="ls-link" href="#"><span class="lsi">📋</span> Rental Contract</a>
+    <a class="ls-link" href="#"><span class="lsi">🚜</span> Equipment</a>
+    <a class="ls-link" href="#"><span class="lsi">📅</span> Availability</a>
+    <a class="ls-link" href="#"><span class="lsi">🚚</span> Dispatch Note</a>
+    <a class="ls-link" href="#"><span class="lsi">📓</span> Daily Work Log</a>
+    <a class="ls-link" href="#"><span class="lsi">⛽</span> Fuel Issue</a>
+    <a class="ls-link" href="#"><span class="lsi">🧾</span> Rental Billing</a>
+    <a class="ls-link" href="#"><span class="lsi">🔧</span> Maintenance Entry</a>
+    <a class="ls-link active" href="#"><span class="lsi">👤</span> Operator Attendance</a>
+    <a class="ls-link" href="#"><span class="lsi">💰</span> Expense Claim</a>
+    <a class="ls-link" href="#"><span class="lsi">💵</span> Salary Slip</a>
+
+    <div class="ls-div"></div>
+    <div class="ls-title">Reports</div>
+    <a class="ls-link" href="#"><span class="lsi">📊</span> Equipment Utilisation</a>
+    <a class="ls-link" href="#"><span class="lsi">👥</span> Attendance Summary</a>
+  </nav>
+
+  <!-- MAIN COLUMN -->
+  <main class="main-col">
+
+    <!-- PAGE HEAD -->
+    <div class="page-head">
+      <div class="page-head-inner">
+
+        <!-- Breadcrumb -->
+        <div class="frappe-bc">
+          <a href="#">Equipment Rental</a>
+          <span class="bc-sep">›</span>
+          <a href="#">Operator Attendance</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-cur">ATT-2025-0845</span>
+        </div>
+
+        <!-- Title -->
+        <div class="page-title-row">
+          <span class="page-title">Operator Attendance</span>
+          <span class="doc-indicator di-submitted">
+            <span class="dot dot-green"></span> Submitted
+          </span>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="form-toolbar">
+          <div class="tbar-left">
+            <button class="fbtn">← Back</button>
+            <button class="fbtn">Edit</button>
+            <button class="fbtn fbtn-primary">✔ Amend</button>
+            <button class="fbtn">⎘ Duplicate</button>
+            <button class="fbtn">🖨 Print</button>
+            <button class="fbtn fbtn-icon">⋮</button>
+          </div>
+          <div class="tbar-right">
+            <span style="font-size:11px;color:var(--gray-500);">ATT-2025-0845</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-wrap">
+
+      <!-- ═══ MAIN FORM CARD ═══ -->
+      <div class="form-card">
+
+        <!-- ── SECTION 1: Attendance Details ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Attendance Details</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <div class="frow">
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Attendance No <span class="rq">*</span></div>
+                  <input class="finput ro" type="text" value="ATT-2025-0845" readonly>
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Attendance Date <span class="rq">*</span></div>
+                  <input class="finput" type="date" value="2025-02-10">
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Attendance Status <span class="rq">*</span></div>
+                  <select class="finput">
+                    <option selected>Present</option>
+                    <option>Absent</option>
+                    <option>Half Day</option>
+                    <option>On Leave</option>
+                    <option>Holiday</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fcol qtr"><!-- spacer --></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SECTION 2: Employee Details ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Employee Details</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <div class="frow">
+              <div class="fcol half">
+                <div class="fld">
+                  <div class="fld-lbl">Employee <span class="rq">*</span></div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="EMP-0045">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol half">
+                <div class="fld">
+                  <div class="fld-lbl">Employee Name</div>
+                  <input class="finput ro" type="text" value="Rajesh Kumar" readonly>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SECTION 3: Contract & Equipment ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Contract &amp; Equipment Reference</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Rental Contract</div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="ERC-2025-0042">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Project</div>
+                  <input class="finput ro" type="text" value="NH-48 Highway Expansion, Pune" readonly>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Equipment</div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="Caterpillar 320 Excavator">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Asset Category</div>
+                  <input class="finput ro" type="text" value="Excavator" readonly>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Site Location</div>
+                  <input class="finput" type="text" value="NH-48, Km 142, Near Lonavala">
+                </div>
+              </div>
+              <div class="fcol third"><!-- spacer --></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SECTION 4: Time & Hours ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Time &amp; Hours</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <div class="frow">
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">In Time <span class="rq">*</span></div>
+                  <input class="finput" type="time" value="06:00">
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Out Time</div>
+                  <input class="finput" type="time" value="20:00">
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Working Hours</div>
+                  <input class="finput ro" type="text" value="14.00" readonly style="font-weight:600;color:var(--primary);">
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Overtime Hours</div>
+                  <input class="finput ro" type="text" value="2.00" readonly style="font-weight:600;color:var(--warning);">
+                </div>
+              </div>
+            </div>
+
+            <!-- Time Punch Visual -->
+            <div class="time-punch-card">
+              <div class="tpc-head">
+                <span>⏱ Time Punch Record — 10 Feb 2025</span>
+                <span style="color:var(--success);font-weight:600;">Present ✔</span>
+              </div>
+              <div class="tpc-body">
+                <div class="tpc-node">
+                  <div class="tpc-box in-box">
+                    <div class="tpc-box-lbl">In Time</div>
+                    <div class="tpc-time">06:00</div>
+                  </div>
+                </div>
+                <div class="tpc-arrow-col">
+                  <div style="display:flex;align-items:center;">
+                    <div class="tpc-line"></div>
+                    <span style="color:var(--gray-400);font-size:13px;">▶</span>
+                  </div>
+                  <div class="tpc-dur-pill">14 Hrs Total</div>
+                  <div style="font-size:10px;color:var(--gray-400);">Standard + OT</div>
+                </div>
+                <div class="tpc-node">
+                  <div class="tpc-box out-box">
+                    <div class="tpc-box-lbl">Out Time</div>
+                    <div class="tpc-time">20:00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="tpc-footer">
+                <div class="tpc-stat">
+                  <div class="tpc-stat-lbl">In Time</div>
+                  <div class="tpc-stat-val" style="color:var(--success);">06:00</div>
+                </div>
+                <div class="tpc-stat">
+                  <div class="tpc-stat-lbl">Out Time</div>
+                  <div class="tpc-stat-val" style="color:var(--danger);">20:00</div>
+                </div>
+                <div class="tpc-stat">
+                  <div class="tpc-stat-lbl">Working Hrs</div>
+                  <div class="tpc-stat-val" style="color:var(--primary);">14.0</div>
+                </div>
+                <div class="tpc-stat">
+                  <div class="tpc-stat-lbl">Overtime</div>
+                  <div class="tpc-stat-val" style="color:var(--warning);">2.0</div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── SECTION 5: Remarks & Audit ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Remarks &amp; Audit</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <div class="frow">
+              <div class="fcol full">
+                <div class="fld">
+                  <div class="fld-lbl">Remarks</div>
+                  <textarea class="finput" rows="3">Operator present for full shift — 06:00 AM to 08:00 PM. 12 standard hours + 2 overtime hours. CAT 320 operations at pile foundation P7–P12, NH-48 site.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <hr class="sec-hr">
+
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Approved By</div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="Vikram Patil">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Approval Date</div>
+                  <input class="finput" type="date" value="2025-02-10">
+                </div>
+              </div>
+              <div class="fcol third"><!-- spacer --></div>
+            </div>
+
+          </div>
+        </div>
+
+      </div><!-- /form-card -->
+
+      <!-- ═══ RIGHT SIDEBAR ═══ -->
+      <div class="right-sidebar">
+
+        <!-- Document Info -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Document Info</div>
+          <div class="sb-panel-body">
+            <div class="sf"><span class="sf-k">Attendance No</span><span class="sf-v link">ATT-2025-0845</span></div>
+            <div class="sf"><span class="sf-k">Status</span><span class="sf-v"><span class="dot dot-green"></span> &nbsp;Present</span></div>
+            <div class="sf"><span class="sf-k">Date</span><span class="sf-v">10-02-2025</span></div>
+            <div class="sf"><span class="sf-k">Employee</span><span class="sf-v link">EMP-0045</span></div>
+            <div class="sf"><span class="sf-k">Name</span><span class="sf-v">Rajesh Kumar</span></div>
+            <div class="sf"><span class="sf-k">Contract</span><span class="sf-v link">ERC-2025-0042</span></div>
+            <div class="sf"><span class="sf-k">Equipment</span><span class="sf-v">CAT 320</span></div>
+            <div class="sf"><span class="sf-k">In Time</span><span class="sf-v green">06:00 AM</span></div>
+            <div class="sf"><span class="sf-k">Out Time</span><span class="sf-v red">08:00 PM</span></div>
+            <div class="sf"><span class="sf-k">Working Hrs</span><span class="sf-v" style="color:var(--primary);font-weight:600;">14.0 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Overtime Hrs</span><span class="sf-v orange">2.0 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Approved By</span><span class="sf-v">Vikram Patil</span></div>
+            <div class="sf"><span class="sf-k">Approved On</span><span class="sf-v muted">10-02-2025</span></div>
+          </div>
+        </div>
+
+        <!-- Monthly Attendance Calendar -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">February 2025 — Attendance</div>
+          <div class="sb-panel-body">
+
+            <!-- Attendance meters -->
+            <div class="att-meter">
+              <div class="att-meter-row">
+                <span class="att-m-lbl">Present</span>
+                <div class="att-m-bar"><div class="att-m-fill" style="width:82%;background:var(--success);"></div></div>
+                <span class="att-m-val" style="color:var(--success);">9</span>
+              </div>
+              <div class="att-meter-row">
+                <span class="att-m-lbl">Absent</span>
+                <div class="att-m-bar"><div class="att-m-fill" style="width:9%;background:var(--danger);"></div></div>
+                <span class="att-m-val" style="color:var(--danger);">1</span>
+              </div>
+              <div class="att-meter-row">
+                <span class="att-m-lbl">OT Days</span>
+                <div class="att-m-bar"><div class="att-m-fill" style="width:55%;background:var(--warning);"></div></div>
+                <span class="att-m-val" style="color:var(--warning);">6</span>
+              </div>
+            </div>
+
+            <!-- Mini Calendar -->
+            <div class="mini-cal">
+              <div class="mc-head">
+                <span>February 2025</span>
+                <div class="mc-nav">
+                  <button class="mc-nav-btn">‹</button>
+                  <button class="mc-nav-btn">›</button>
+                </div>
+              </div>
+              <div class="mc-grid">
+                <div class="mc-dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+                <div class="mc-days">
+                  <!-- padding -->
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day empty"></div>
+                  <div class="mc-day present" title="Present">1</div>
+                  <!-- week 2 -->
+                  <div class="mc-day holiday" title="Holiday">2</div>
+                  <div class="mc-day present">3</div>
+                  <div class="mc-day present">4</div>
+                  <div class="mc-day present">5</div>
+                  <div class="mc-day present">6</div>
+                  <div class="mc-day present">7</div>
+                  <div class="mc-day absent" title="Absent">8</div>
+                  <!-- week 3 -->
+                  <div class="mc-day holiday" title="Holiday">9</div>
+                  <div class="mc-day today" title="Today — Present">10</div>
+                  <div class="mc-day future">11</div>
+                  <div class="mc-day future">12</div>
+                  <div class="mc-day future">13</div>
+                  <div class="mc-day future">14</div>
+                  <div class="mc-day future">15</div>
+                  <!-- week 4 -->
+                  <div class="mc-day future">16</div>
+                  <div class="mc-day future">17</div>
+                  <div class="mc-day future">18</div>
+                  <div class="mc-day future">19</div>
+                  <div class="mc-day future">20</div>
+                  <div class="mc-day future">21</div>
+                  <div class="mc-day future">22</div>
+                  <!-- week 5 -->
+                  <div class="mc-day future">23</div>
+                  <div class="mc-day future">24</div>
+                  <div class="mc-day future">25</div>
+                  <div class="mc-day future">26</div>
+                  <div class="mc-day future">27</div>
+                  <div class="mc-day future">28</div>
+                  <div class="mc-day other">1</div>
+                </div>
+              </div>
+              <div class="mc-legend">
+                <div class="mc-leg"><div class="mc-leg-dot" style="background:#d4edda;border-color:#c3e6cb;"></div> Present</div>
+                <div class="mc-leg"><div class="mc-leg-dot" style="background:#f8d7da;border-color:#f5c6cb;"></div> Absent</div>
+                <div class="mc-leg"><div class="mc-leg-dot" style="background:#fff3cd;border-color:#fde68a;"></div> Holiday</div>
+                <div class="mc-leg"><div class="mc-leg-dot" style="background:var(--primary);border-color:var(--primary);"></div> Today</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Connections -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Connections</div>
+          <div class="sb-panel-body">
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#d4edda;">📓</div>
+              <div><div class="ld-name">Daily Work Log</div><div class="ld-meta">WL-2025-0215 · 10 Feb</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#e8f4fd;">📋</div>
+              <div><div class="ld-name">Rental Contract</div><div class="ld-meta">ERC-2025-0042 · L&amp;T</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#fff3cd;">🚜</div>
+              <div><div class="ld-name">Equipment</div><div class="ld-meta">CAT 320 · MH12 CD 5678</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Activity</div>
+          <div class="sb-panel-body">
+            <div class="tl">
+              <div class="tl-av" style="background:var(--primary);">AK</div>
+              <div><div class="tl-txt">Attendance record created</div><div class="tl-time">10-02-2025 8:00 PM · Ajay Kumar</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--warning);">VP</div>
+              <div><div class="tl-txt">Approved by Vikram Patil</div><div class="tl-time">10-02-2025 9:00 PM</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--success);">SY</div>
+              <div><div class="tl-txt">Submitted — Payroll updated</div><div class="tl-time">10-02-2025 9:02 PM · System</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /right-sidebar -->
+
+    </div><!-- /form-wrap -->
+  </main>
+</div><!-- /frappe-layout -->
+
+<script>
+  function tog(head) {
+    const arrow = head.querySelector('.sec-arrow');
+    const body  = head.nextElementSibling;
+    if (!body) return;
+    const open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : '';
+    arrow.classList.toggle('open', !open);
+  }
+</script>
+</body>
+</html>

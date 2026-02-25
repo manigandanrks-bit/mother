@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Work Log - Frappe ERPNext</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   FRAPPE / ERPNEXT EXACT DESIGN TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --text:         #171717;
+  --text-muted:   #8d99a6;
+  --heading:      #2d3748;
+  --bg:           #f4f5f7;
+  --card-bg:      #ffffff;
+  --border:       #d1d8dd;
+  --border-light: #ebeff3;
+  --primary:       #2490ef;
+  --primary-hover: #1b7ad4;
+  --primary-light: #e8f4fd;
+  --success: #28a745;
+  --warning: #f39c12;
+  --danger:  #e24c4b;
+  --info:    #17a2b8;
+  --gray-100: #f4f5f7;
+  --gray-200: #ebeff3;
+  --gray-300: #d1d8dd;
+  --gray-400: #c7d0d8;
+  --gray-500: #8d99a6;
+  --gray-600: #6c757d;
+  --gray-700: #4a5568;
+  --input-h:  28px;
+  --btn-h:    28px;
+  --radius:   4px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,.06);
+  --shadow:    0 1px 4px rgba(0,0,0,.08);
+  --sidebar-w: 220px;
+  --nav-h:     48px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); font-size: 13px; color: var(--text); background: var(--bg); min-height: 100vh; line-height: 1.5; }
+
+/* ─── NAVBAR ─── */
+.frappe-nav {
+  height: var(--nav-h); background: #fff; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 14px;
+  position: sticky; top: 0; z-index: 1000; box-shadow: var(--shadow-sm); gap: 8px;
+}
+.nav-logo { display: flex; align-items: center; gap: 7px; padding-right: 12px; border-right: 1px solid var(--border-light); margin-right: 2px; text-decoration: none; }
+.nav-logo-box { width: 24px; height: 24px; border-radius: 4px; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+.nav-logo-text { font-size: 14px; font-weight: 600; color: var(--primary); letter-spacing: -.2px; }
+.nav-search { display: flex; align-items: center; gap: 6px; background: var(--gray-100); border: 1px solid var(--border); border-radius: var(--radius); padding: 3px 8px; min-width: 210px; margin: 0 8px; }
+.nav-search input { border: none; background: transparent; outline: none; font-size: 12px; color: var(--text); width: 100%; font-family: var(--font); }
+.nav-search input::placeholder { color: var(--gray-500); }
+.nav-search-icon { color: var(--gray-500); font-size: 12px; }
+.nav-search-kbd  { font-size: 10px; color: var(--gray-400); white-space: nowrap; background: var(--gray-200); border-radius: 3px; padding: 1px 4px; }
+.nav-spacer { flex: 1; }
+.nav-actions { display: flex; align-items: center; gap: 3px; }
+.nav-btn { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: none; border: none; cursor: pointer; color: var(--gray-600); font-size: 14px; transition: background .15s; }
+.nav-btn:hover { background: var(--gray-100); }
+.nav-avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+/* ─── LAYOUT ─── */
+.frappe-layout { display: flex; height: calc(100vh - var(--nav-h)); }
+
+.left-sidebar { width: var(--sidebar-w); background: #fff; border-right: 1px solid var(--border); overflow-y: auto; flex-shrink: 0; padding: 8px 0; }
+.ls-title { padding: 6px 16px 4px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .7px; color: var(--gray-500); }
+.ls-link { display: flex; align-items: center; gap: 8px; padding: 6px 16px; font-size: 12px; color: var(--gray-700); cursor: pointer; text-decoration: none; transition: background .12s; white-space: nowrap; }
+.ls-link:hover { background: var(--gray-100); }
+.ls-link.active { background: var(--primary-light); color: var(--primary); font-weight: 500; border-right: 2px solid var(--primary); }
+.ls-link .lsi { font-size: 13px; width: 16px; text-align: center; opacity: .75; }
+.ls-div { height: 1px; background: var(--border-light); margin: 6px 0; }
+
+.main-col { flex: 1; overflow-y: auto; background: var(--bg); }
+
+/* ─── PAGE HEAD ─── */
+.page-head { background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.page-head-inner { padding: 0 24px; }
+.frappe-bc { display: flex; align-items: center; gap: 5px; padding: 8px 0 0; font-size: 12px; }
+.frappe-bc a { color: var(--primary); text-decoration: none; font-weight: 500; }
+.frappe-bc a:hover { text-decoration: underline; }
+.bc-sep { color: var(--gray-400); font-size: 10px; }
+.bc-cur { color: var(--gray-600); }
+.page-title-row { display: flex; align-items: center; gap: 10px; padding: 5px 0 0; }
+.page-title { font-size: 16px; font-weight: 600; color: var(--heading); }
+.doc-indicator { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 3px; border: 1px solid; }
+.di-submitted { background: #d4edda; color: #155724; border-color: #c3e6cb; }
+.di-draft     { background: var(--gray-100); color: var(--gray-600); border-color: var(--border); }
+.di-cancelled { background: #f8d7da; color: #721c24; border-color: #f5c6cb; }
+.dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.dot-green  { background: var(--success); }
+.dot-blue   { background: var(--primary); }
+.dot-orange { background: var(--warning); }
+.dot-red    { background: var(--danger); }
+
+/* Toolbar */
+.form-toolbar { display: flex; align-items: center; gap: 5px; padding: 7px 0; flex-wrap: wrap; }
+.tbar-left  { display: flex; align-items: center; gap: 4px; }
+.tbar-right { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.fbtn { display: inline-flex; align-items: center; gap: 4px; height: var(--btn-h); padding: 0 10px; border-radius: var(--radius); font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border); font-family: var(--font); transition: all .1s; white-space: nowrap; background: #fff; color: var(--gray-700); }
+.fbtn:hover { background: var(--gray-100); }
+.fbtn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+.fbtn-primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+.fbtn-success { background: var(--success); color: #fff; border-color: var(--success); }
+.fbtn-icon { min-width: 28px; padding: 0; justify-content: center; }
+
+/* ─── FORM LAYOUT ─── */
+.form-wrap { padding: 16px 24px; display: grid; grid-template-columns: 1fr 272px; gap: 16px; align-items: start; }
+.form-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); }
+
+/* Sections */
+.frm-section { border-bottom: 1px solid var(--border-light); }
+.frm-section:last-child { border-bottom: none; }
+.sec-head { display: flex; align-items: center; gap: 6px; padding: 9px 16px 8px; cursor: pointer; user-select: none; transition: background .12s; border-bottom: 1px solid var(--border-light); }
+.sec-head:hover { background: var(--gray-100); }
+.sec-title { font-size: 11px; font-weight: 600; color: var(--gray-600); text-transform: uppercase; letter-spacing: .6px; flex: 1; }
+.sec-arrow { color: var(--gray-400); font-size: 10px; transition: transform .2s; display: inline-block; }
+.sec-arrow.open { transform: rotate(180deg); }
+.sec-body { padding: 10px 16px 2px; }
+
+/* ─── FIELD GRID ─── */
+.frow { display: flex; gap: 0; }
+.fcol       { flex: 1; padding-right: 10px; min-width: 0; }
+.fcol:last-child { padding-right: 0; }
+.fcol.full   { flex: 0 0 100%; max-width: 100%; padding-right: 0; }
+.fcol.half   { flex: 0 0 50%;   max-width: 50%; }
+.fcol.third  { flex: 0 0 33.33%;max-width: 33.33%; }
+.fcol.qtr    { flex: 0 0 25%;   max-width: 25%; }
+.fcol.fifth  { flex: 0 0 20%;   max-width: 20%; }
+
+.fld { display: flex; flex-direction: column; gap: 2px; margin-bottom: 9px; }
+.fld-lbl { font-size: 11px; font-weight: 400; color: var(--gray-500); margin-bottom: 1px; display: flex; align-items: center; gap: 2px; }
+.fld-lbl .rq { color: var(--danger); font-size: 10px; }
+
+/* Inputs — exact Frappe */
+.finput { font-family: var(--font); font-size: 12px; color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 4px 8px; height: var(--input-h); background: #fff; width: 100%; outline: none; transition: border-color .1s, box-shadow .1s; appearance: none; }
+.finput:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(36,144,239,.12); }
+.finput.ro { border-color: transparent; background: transparent; cursor: default; pointer-events: none; color: var(--text); border-bottom: 1px solid var(--border-light); border-radius: 0; padding: 4px 0; }
+.finput.ro.bold { font-weight: 600; }
+.finput.ro.blue  { color: var(--primary); }
+.finput.ro.green { color: var(--success); }
+.finput.ro.orange{ color: var(--warning); }
+.finput.ro.red   { color: var(--danger); }
+select.finput { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%238d99a6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; padding-right: 22px; cursor: pointer; }
+textarea.finput { height: auto; resize: vertical; padding: 6px 8px; }
+.link-wrap { position: relative; }
+.link-wrap .finput { padding-right: 24px; }
+.link-icon { position: absolute; right: 0; top: 0; height: 100%; width: 22px; display: flex; align-items: center; justify-content: center; color: var(--gray-400); font-size: 10px; cursor: pointer; }
+.link-icon:hover { color: var(--primary); }
+.sec-hr { border: none; border-top: 1px solid var(--border-light); margin: 2px -16px 10px; }
+
+/* ─── HMR WIDGET ─── */
+.hmr-widget { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+.hmr-head { background: var(--gray-100); border-bottom: 1px solid var(--border-light); padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--gray-600); display: flex; justify-content: space-between; align-items: center; }
+.hmr-body { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 14px 18px; gap: 0; background: #fff; }
+.hmr-node { text-align: center; }
+.hmr-box { display: inline-flex; flex-direction: column; align-items: center; padding: 8px 16px; border-radius: 5px; border: 1px solid; min-width: 100px; }
+.hmr-box.open-box  { background: #d4edda; border-color: #c3e6cb; }
+.hmr-box.close-box { background: var(--primary-light); border-color: #b8d8f5; }
+.hmr-box-lbl { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .4px; opacity: .7; margin-bottom: 3px; }
+.hmr-box.open-box  .hmr-box-lbl { color: #155724; }
+.hmr-box.close-box .hmr-box-lbl { color: var(--primary); }
+.hmr-val { font-size: 18px; font-weight: 700; }
+.hmr-box.open-box  .hmr-val { color: #155724; }
+.hmr-box.close-box .hmr-val { color: var(--primary); }
+.hmr-unit { font-size: 10px; margin-top: 1px; opacity: .6; }
+.hmr-mid { padding: 0 14px; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.hmr-line { height: 2px; width: 42px; background: linear-gradient(90deg, var(--success), var(--primary)); border-radius: 1px; }
+.hmr-arrow { color: var(--gray-400); font-size: 14px; }
+.hmr-diff { background: var(--primary); color: #fff; border-radius: 10px; padding: 2px 10px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+
+.hmr-footer { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--border-light); background: var(--gray-100); }
+.hmr-stat { padding: 7px 6px; text-align: center; border-right: 1px solid var(--border-light); }
+.hmr-stat:last-child { border-right: none; }
+.hmr-stat-lbl { font-size: 9px; color: var(--gray-500); text-transform: uppercase; letter-spacing: .3px; font-weight: 600; margin-bottom: 2px; }
+.hmr-stat-val { font-size: 13px; font-weight: 700; }
+
+/* ─── HOURS BAR WIDGET ─── */
+.hrs-bar-widget { border: 1px solid var(--border); border-radius: 5px; overflow: hidden; margin-bottom: 10px; }
+.hbw-head { background: var(--gray-100); border-bottom: 1px solid var(--border-light); padding: 6px 12px; font-size: 11px; font-weight: 600; color: var(--gray-600); display: flex; justify-content: space-between; }
+.hbw-body { padding: 10px 12px; background: #fff; }
+.hbw-bar-track { height: 10px; background: var(--gray-200); border-radius: 5px; overflow: hidden; display: flex; gap: 1px; margin-bottom: 6px; }
+.hbw-seg { height: 100%; }
+.hbw-legend { display: flex; gap: 12px; flex-wrap: wrap; }
+.hbw-leg { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--gray-600); }
+.hbw-leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+/* ─── RIGHT SIDEBAR ─── */
+.right-sidebar { display: flex; flex-direction: column; gap: 12px; }
+.sb-panel { background: #fff; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; box-shadow: var(--shadow-sm); font-size: 12px; }
+.sb-panel-head { padding: 7px 12px; font-size: 10px; font-weight: 600; color: var(--gray-600); border-bottom: 1px solid var(--border-light); background: var(--gray-100); text-transform: uppercase; letter-spacing: .5px; }
+.sf { display: flex; align-items: flex-start; padding: 5px 12px; border-bottom: 1px solid var(--border-light); font-size: 12px; }
+.sf:last-child { border-bottom: none; }
+.sf-k { color: var(--gray-500); font-size: 11px; width: 112px; flex-shrink: 0; padding-top: 1px; }
+.sf-v { color: var(--text); flex: 1; font-weight: 400; }
+.sf-v.link   { color: var(--primary); cursor: pointer; }
+.sf-v.link:hover { text-decoration: underline; }
+.sf-v.green  { color: var(--success); font-weight: 500; }
+.sf-v.orange { color: var(--warning); font-weight: 500; }
+.sf-v.blue   { color: var(--primary); font-weight: 500; }
+.sf-v.red    { color: var(--danger); font-weight: 500; }
+.sf-v.muted  { color: var(--gray-500); }
+
+/* Linked docs */
+.ld { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-bottom: 1px solid var(--border-light); font-size: 12px; cursor: pointer; transition: background .12s; }
+.ld:last-child { border-bottom: none; }
+.ld:hover { background: var(--gray-100); }
+.ld-icon { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.ld-name { color: var(--primary); font-weight: 500; }
+.ld-meta { color: var(--gray-500); font-size: 11px; margin-top: 1px; }
+.ld-arr  { margin-left: auto; color: var(--gray-400); font-size: 11px; }
+
+/* Timeline */
+.tl { display: flex; gap: 9px; padding: 7px 12px; border-bottom: 1px solid var(--border-light); align-items: flex-start; font-size: 12px; }
+.tl:last-child { border-bottom: none; }
+.tl-av { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; color: #fff; flex-shrink: 0; margin-top: 1px; }
+.tl-txt { color: var(--text); line-height: 1.4; }
+.tl-time { color: var(--gray-500); font-size: 11px; margin-top: 2px; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+
+@media (max-width: 900px) {
+  .left-sidebar { display: none; }
+  .form-wrap { grid-template-columns: 1fr; }
+  .hmr-body { grid-template-columns: 1fr; gap: 10px; }
+  .hmr-footer { grid-template-columns: repeat(3,1fr); }
+  .fcol.third,.fcol.qtr { flex: 0 0 50%; max-width: 50%; }
+}
+@media (max-width: 600px) { .frow { flex-wrap: wrap; } .fcol { flex: 0 0 100% !important; max-width: 100% !important; padding-right: 0; } }
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="frappe-nav">
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-box">E</div>
+    <span class="nav-logo-text">ERPNext</span>
+  </a>
+  <div class="nav-search">
+    <span class="nav-search-icon">🔍</span>
+    <input type="text" placeholder="Search or type a command (Ctrl + G)">
+    <span class="nav-search-kbd">Ctrl G</span>
+  </div>
+  <div class="nav-spacer"></div>
+  <div class="nav-actions">
+    <button class="nav-btn">❓</button>
+    <button class="nav-btn">🔔</button>
+    <button class="nav-btn">⚙</button>
+    <div class="nav-avatar">AK</div>
+  </div>
+</nav>
+
+<!-- ═══ LAYOUT ═══ -->
+<div class="frappe-layout">
+
+  <!-- LEFT SIDEBAR -->
+  <nav class="left-sidebar">
+    <div class="ls-title">Equipment Rental</div>
+    <a class="ls-link" href="#"><span class="lsi">🏠</span> Home</a>
+    <a class="ls-link" href="#"><span class="lsi">📋</span> Rental Contract</a>
+    <a class="ls-link" href="#"><span class="lsi">🚜</span> Equipment</a>
+    <a class="ls-link" href="#"><span class="lsi">📅</span> Availability</a>
+    <a class="ls-link" href="#"><span class="lsi">🚚</span> Dispatch Note</a>
+    <a class="ls-link active" href="#"><span class="lsi">📓</span> Daily Work Log</a>
+    <a class="ls-link" href="#"><span class="lsi">⛽</span> Fuel Issue</a>
+    <a class="ls-link" href="#"><span class="lsi">🧾</span> Rental Billing</a>
+    <a class="ls-link" href="#"><span class="lsi">🔧</span> Maintenance</a>
+    <a class="ls-link" href="#"><span class="lsi">👤</span> Operator Attendance</a>
+    <div class="ls-div"></div>
+    <div class="ls-title">Reports</div>
+    <a class="ls-link" href="#"><span class="lsi">📊</span> Equipment Utilisation</a>
+    <a class="ls-link" href="#"><span class="lsi">💧</span> Fuel Consumption</a>
+    <a class="ls-link" href="#"><span class="lsi">⏱</span> Work Hours Summary</a>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="main-col">
+
+    <!-- PAGE HEAD -->
+    <div class="page-head">
+      <div class="page-head-inner">
+        <div class="frappe-bc">
+          <a href="#">Equipment Rental</a>
+          <span class="bc-sep">›</span>
+          <a href="#">Daily Work Log</a>
+          <span class="bc-sep">›</span>
+          <span class="bc-cur">WL-2025-0215</span>
+        </div>
+        <div class="page-title-row">
+          <span class="page-title">Daily Work Log</span>
+          <span class="doc-indicator di-submitted">
+            <span class="dot dot-green"></span> Submitted
+          </span>
+        </div>
+        <div class="form-toolbar">
+          <div class="tbar-left">
+            <button class="fbtn">← Back</button>
+            <button class="fbtn">Edit</button>
+            <button class="fbtn fbtn-primary">✔ Amend</button>
+            <button class="fbtn">⎘ Duplicate</button>
+            <button class="fbtn">🖨 Print</button>
+            <button class="fbtn fbtn-icon">⋮</button>
+          </div>
+          <div class="tbar-right">
+            <span style="font-size:11px;color:var(--gray-500);">WL-2025-0215</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="form-wrap">
+
+      <!-- ═══ MAIN FORM CARD ═══ -->
+      <div class="form-card">
+
+        <!-- ── Section 1: Work Log Details ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Work Log Details</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+            <div class="frow">
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Work Log No <span class="rq">*</span></div>
+                  <input class="finput ro" type="text" value="WL-2025-0215" readonly>
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Work Log Date <span class="rq">*</span></div>
+                  <input class="finput" type="date" value="2025-02-10">
+                </div>
+              </div>
+              <div class="fcol qtr">
+                <div class="fld">
+                  <div class="fld-lbl">Work Log Status</div>
+                  <select class="finput">
+                    <option>Draft</option>
+                    <option>Submitted</option>
+                    <option selected>Approved</option>
+                    <option>Rejected</option>
+                  </select>
+                </div>
+              </div>
+              <div class="fcol qtr"><!-- spacer --></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 2: Contract & Customer ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Contract &amp; Customer Reference</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Rental Contract <span class="rq">*</span></div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="ERC-2025-0042">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Customer</div>
+                  <input class="finput ro" type="text" value="M/s Larsen &amp; Toubro Ltd" readonly>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Project / Site</div>
+                  <input class="finput ro" type="text" value="NH-48 Highway Expansion, Pune" readonly>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 3: Equipment & Operator ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Equipment &amp; Operator</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Equipment <span class="rq">*</span></div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="Caterpillar 320 Excavator">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Asset Category</div>
+                  <input class="finput ro" type="text" value="Excavator" readonly>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Registration Number</div>
+                  <input class="finput ro" type="text" value="MH12 CD 5678" readonly>
+                </div>
+              </div>
+            </div>
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Operator <span class="rq">*</span></div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="Rajesh Kumar">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third"><!-- spacer --></div>
+              <div class="fcol third"><!-- spacer --></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Section 4: Hour Meter & Hours ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Hour Meter &amp; Hours Record</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+
+            <!-- Five fields in a row -->
+            <div class="frow">
+              <div class="fcol fifth">
+                <div class="fld">
+                  <div class="fld-lbl">Opening Hour Meter <span class="rq">*</span></div>
+                  <input class="finput ro blue bold" type="text" value="4,350 Hrs" readonly>
+                </div>
+              </div>
+              <div class="fcol fifth">
+                <div class="fld">
+                  <div class="fld-lbl">Closing Hour Meter</div>
+                  <input class="finput ro blue bold" type="text" value="4,362 Hrs" readonly>
+                </div>
+              </div>
+              <div class="fcol fifth">
+                <div class="fld">
+                  <div class="fld-lbl">Actual Working Hours</div>
+                  <input class="finput ro green bold" type="text" value="12.0 Hrs" readonly>
+                </div>
+              </div>
+              <div class="fcol fifth">
+                <div class="fld">
+                  <div class="fld-lbl">Idle Hours</div>
+                  <input class="finput ro orange bold" type="text" value="1.5 Hrs" readonly>
+                </div>
+              </div>
+              <div class="fcol fifth">
+                <div class="fld">
+                  <div class="fld-lbl">Breakdown Hours</div>
+                  <input class="finput ro" type="text" value="0.0 Hrs" readonly>
+                </div>
+              </div>
+            </div>
+
+            <!-- HMR Comparison Widget -->
+            <div class="hmr-widget">
+              <div class="hmr-head">
+                <span>Hour Meter Reconciliation — WL-2025-0215</span>
+                <span style="color:var(--success);font-weight:600;">✔ 12 Hrs Logged</span>
+              </div>
+              <div class="hmr-body">
+                <div class="hmr-node">
+                  <div class="hmr-box open-box">
+                    <div class="hmr-box-lbl">Opening HMR</div>
+                    <div class="hmr-val">4,350</div>
+                    <div class="hmr-unit">Hrs — Start of Day</div>
+                  </div>
+                </div>
+                <div class="hmr-mid">
+                  <div style="display:flex;align-items:center;">
+                    <div class="hmr-line"></div>
+                    <span style="color:var(--gray-400);font-size:13px;">▶</span>
+                  </div>
+                  <div class="hmr-diff">+ 12 Hrs Today</div>
+                  <div style="font-size:10px;color:var(--gray-400);">Closing − Opening</div>
+                </div>
+                <div class="hmr-node">
+                  <div class="hmr-box close-box">
+                    <div class="hmr-box-lbl">Closing HMR</div>
+                    <div class="hmr-val">4,362</div>
+                    <div class="hmr-unit">Hrs — End of Day</div>
+                  </div>
+                </div>
+              </div>
+              <div class="hmr-footer">
+                <div class="hmr-stat">
+                  <div class="hmr-stat-lbl">Working</div>
+                  <div class="hmr-stat-val" style="color:var(--success);">12.0</div>
+                </div>
+                <div class="hmr-stat">
+                  <div class="hmr-stat-lbl">Idle</div>
+                  <div class="hmr-stat-val" style="color:var(--warning);">1.5</div>
+                </div>
+                <div class="hmr-stat">
+                  <div class="hmr-stat-lbl">Breakdown</div>
+                  <div class="hmr-stat-val" style="color:var(--gray-500);">0.0</div>
+                </div>
+                <div class="hmr-stat">
+                  <div class="hmr-stat-lbl">Fuel (L)</div>
+                  <div class="hmr-stat-val" style="color:var(--primary);">180</div>
+                </div>
+                <div class="hmr-stat">
+                  <div class="hmr-stat-lbl">Efficiency</div>
+                  <div class="hmr-stat-val" style="color:var(--primary);">88.9%</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hours Distribution Bar -->
+            <div class="hrs-bar-widget">
+              <div class="hbw-head">
+                <span>Hours Distribution — 10 Feb 2025</span>
+                <span style="color:var(--success);font-weight:600;">13.5 Hrs Total Shift</span>
+              </div>
+              <div class="hbw-body">
+                <div class="hbw-bar-track">
+                  <div class="hbw-seg" style="width:88.9%;background:var(--success);" title="Working 12.0h"></div>
+                  <div class="hbw-seg" style="width:11.1%;background:var(--warning);" title="Idle 1.5h"></div>
+                </div>
+                <div class="hbw-legend">
+                  <div class="hbw-leg"><div class="hbw-leg-dot" style="background:var(--success);border-radius:2px;"></div>Working Hours — 12.0 Hrs (88.9%)</div>
+                  <div class="hbw-leg"><div class="hbw-leg-dot" style="background:var(--warning);border-radius:2px;"></div>Idle Hours — 1.5 Hrs (11.1%)</div>
+                  <div class="hbw-leg"><div class="hbw-leg-dot" style="background:var(--gray-300);border-radius:2px;"></div>Breakdown — 0.0 Hrs</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fuel issued -->
+            <div class="frow" style="margin-top:4px;">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Fuel Issued at Site (Ltrs)</div>
+                  <input class="finput" type="number" value="180" placeholder="0">
+                </div>
+              </div>
+              <div class="fcol third"><!-- spacer --></div>
+              <div class="fcol third"><!-- spacer --></div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ── Section 5: Remarks & Audit ── -->
+        <div class="frm-section">
+          <div class="sec-head" onclick="tog(this)">
+            <span class="sec-title">Remarks &amp; Audit</span>
+            <span class="sec-arrow open">▾</span>
+          </div>
+          <div class="sec-body">
+            <div class="frow">
+              <div class="fcol half">
+                <div class="fld">
+                  <div class="fld-lbl">Supervisor Remarks</div>
+                  <textarea class="finput" rows="3" placeholder="Enter supervisor remarks...">Work progressed well on pile foundation P7–P12. Equipment performing efficiently. No breakdowns. 180 Ltrs fuel issued in the morning. Site conditions good.</textarea>
+                </div>
+              </div>
+              <div class="fcol half">
+                <div class="fld">
+                  <div class="fld-lbl">Operator Remarks</div>
+                  <textarea class="finput" rows="3" placeholder="Enter operator remarks...">Machine running smooth. Completed 12 hours without issue. Minor idle time due to concrete pour wait. Fuel topped up at 07:30 AM.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <hr class="sec-hr">
+
+            <div class="frow">
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Approved By</div>
+                  <div class="link-wrap">
+                    <input class="finput" type="text" value="Vikram Patil">
+                    <span class="link-icon">🔗</span>
+                  </div>
+                </div>
+              </div>
+              <div class="fcol third">
+                <div class="fld">
+                  <div class="fld-lbl">Approval Date</div>
+                  <input class="finput" type="date" value="2025-02-10">
+                </div>
+              </div>
+              <div class="fcol third"><!-- spacer --></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /form-card -->
+
+      <!-- ═══ RIGHT SIDEBAR ═══ -->
+      <div class="right-sidebar">
+
+        <!-- Document Info -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Document Info</div>
+          <div class="sb-panel-body">
+            <div class="sf"><span class="sf-k">Work Log No</span><span class="sf-v link">WL-2025-0215</span></div>
+            <div class="sf"><span class="sf-k">Status</span><span class="sf-v"><span class="dot dot-green"></span>&nbsp; Approved</span></div>
+            <div class="sf"><span class="sf-k">Date</span><span class="sf-v">10-02-2025</span></div>
+            <div class="sf"><span class="sf-k">Contract</span><span class="sf-v link">ERC-2025-0042</span></div>
+            <div class="sf"><span class="sf-k">Customer</span><span class="sf-v">L&amp;T Ltd</span></div>
+            <div class="sf"><span class="sf-k">Equipment</span><span class="sf-v">CAT 320</span></div>
+            <div class="sf"><span class="sf-k">Reg. No</span><span class="sf-v">MH12 CD 5678</span></div>
+            <div class="sf"><span class="sf-k">Operator</span><span class="sf-v">Rajesh Kumar</span></div>
+            <div class="sf"><span class="sf-k">Opening HMR</span><span class="sf-v blue">4,350 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Closing HMR</span><span class="sf-v blue">4,362 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Working Hrs</span><span class="sf-v green">12.0 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Idle Hrs</span><span class="sf-v orange">1.5 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Breakdown Hrs</span><span class="sf-v muted">0.0 Hrs</span></div>
+            <div class="sf"><span class="sf-k">Fuel Issued</span><span class="sf-v blue">180 Ltrs</span></div>
+            <div class="sf"><span class="sf-k">Efficiency</span><span class="sf-v green">88.9%</span></div>
+            <div class="sf"><span class="sf-k">Approved By</span><span class="sf-v">Vikram Patil</span></div>
+            <div class="sf"><span class="sf-k">Approved On</span><span class="sf-v muted">10-02-2025</span></div>
+            <div class="sf"><span class="sf-k">Created By</span><span class="sf-v muted">Ajay Kumar</span></div>
+          </div>
+        </div>
+
+        <!-- Connections -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Connections</div>
+          <div class="sb-panel-body">
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#d4edda;">📋</div>
+              <div><div class="ld-name">Rental Contract</div><div class="ld-meta">ERC-2025-0042 · L&amp;T</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#e8f4fd;">⛽</div>
+              <div><div class="ld-name">Fuel Issue</div><div class="ld-meta">FI-2025-0312 · 180 Ltrs</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#fff3cd;">👤</div>
+              <div><div class="ld-name">Operator Attendance</div><div class="ld-meta">ATT-2025-0845 · Present</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+            <a class="ld" href="#">
+              <div class="ld-icon" style="background:#f8d7da;">🧾</div>
+              <div><div class="ld-name">Rental Billing</div><div class="ld-meta">RB-2025-0118 · Feb 2025</div></div>
+              <span class="ld-arr">›</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Activity -->
+        <div class="sb-panel">
+          <div class="sb-panel-head">Activity</div>
+          <div class="sb-panel-body">
+            <div class="tl">
+              <div class="tl-av" style="background:var(--primary);">RK</div>
+              <div><div class="tl-txt">Log created by Rajesh Kumar</div><div class="tl-time">10-02-2025 7:05 AM</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--warning);">AK</div>
+              <div><div class="tl-txt">180 Ltrs fuel issued at site</div><div class="tl-time">10-02-2025 7:30 AM</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--primary);">RK</div>
+              <div><div class="tl-txt">Closing HMR 4,362 recorded</div><div class="tl-time">10-02-2025 7:30 PM</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--success);">VP</div>
+              <div><div class="tl-txt">Approved by Vikram Patil</div><div class="tl-time">10-02-2025 9:00 PM</div></div>
+            </div>
+            <div class="tl">
+              <div class="tl-av" style="background:var(--gray-500);">SY</div>
+              <div><div class="tl-txt">Submitted to payroll system</div><div class="tl-time">10-02-2025 9:02 PM · System</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /right-sidebar -->
+
+    </div><!-- /form-wrap -->
+  </main>
+</div>
+
+<script>
+  function tog(head) {
+    const arrow = head.querySelector('.sec-arrow');
+    const body  = head.nextElementSibling;
+    if (!body) return;
+    const open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : '';
+    arrow.classList.toggle('open', !open);
+  }
+</script>
+</body>
+</html>
